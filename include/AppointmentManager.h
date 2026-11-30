@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include <vector>
 #include "Patient.h"
+#include "Provider.h"
 
 class AppointmentManager {
 public:
@@ -18,9 +19,14 @@ public:
     // returns a new sorted list of patient IDs in ascending order
     std::vector<int> getPatientIDsInOrder() const;
 
+    // Provider functions, returns the new provider id if successful, otherwise returns -1
+    int addProvider(const std::string& firstName, const std::string& lastName);
+
 private:
     std::unordered_map<int, Patient> m_patients;
     int m_nextPatientId = 1;
+
+    std::vector<Provider> m_providers;      // store all registerd providers
 };
 
 #endif

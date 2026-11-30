@@ -29,4 +29,23 @@ std::vector<int> AppointmentManager::getPatientIDsInOrder() const {
     }
     std::sort(ids.begin(), ids.end());
     return ids;
+
+}
+    /////////////////////////////////
+
+    // Setup, adds a new provider to the clinic
+    int AppointmentManager::addProvider(const std::string& firstName, const std::string& lastName) {
+        // make sure both names are entered, otherwise return -1 to indicate failure
+        if (firstName.empty() || lastName.empty()) {
+            return -1;
+        }
+
+        // create a new provider with the given names and a default specialty of "Primary Care"
+        // as our team agreed to focus only PCP at this clinic
+        Provider provider(firstName, lastName, "Primary Care");
+        int id = provider.getProviderID();
+        m_providers.push_back(provider);
+
+        return id;
+
 }
