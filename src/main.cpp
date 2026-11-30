@@ -68,6 +68,33 @@ int main() {
         } else if (choice == "2") {
             std::cout << "\nPatients:" << std::endl;
             viewPatients(manager);
+
+        // Setup for provider 
+        } else if (choice == "3") {
+            std::string firstName = readLine("\n------------------------\n~First name: ");
+            while (firstName.empty()) {
+                std::cout << "~First name is required. Try again.\n";
+                firstName = readLine("~First name: ");
+            }
+
+            std::string lastName = readLine("~Last name: ");
+            while (lastName.empty()) {
+                std::cout << "~Last name is required. Try again.\n";
+                lastName = readLine("~Last name: ");
+            }
+
+            // register the new provider --> print full name 
+            int id = manager.addProvider(firstName, lastName);
+
+            // during -1 check, if the provider registration failed, print an error message, otherwise print the new provider's name and id
+            if (id == -1) {
+                std::cout << "Provider registration failed.\n";
+            } else {
+                std::cout << "\nNew provider " << firstName << " " << lastName
+                        << " registered with ID: " << id << "\n------------------------\n\n";
+            }
+
+        // exist the program
         } else if (choice == "0") {
             break;
         }
