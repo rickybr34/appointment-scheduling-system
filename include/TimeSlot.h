@@ -16,7 +16,7 @@ struct DateTime {
     bool operator==(const DateTime& other) const;
     bool operator<(const DateTime& other) const;
 
-    // Moves the time forward within the same day
+    // Adds minutes and adjusts the calendar date when crossing midnight
     DateTime plusMinutes(int minutes) const;
 
     // Formats as YYYY-MM-DD HH:MM

@@ -14,13 +14,11 @@ public:
     // returns -1 if a name is empty or phone is not valid, otherwise returns new id
     int addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
-    // Registers a new provider; returns -1 if a name or speciality is empty, otherwise returns new id
+    // Registers a new provider; returns -1 if a name or speciality is empty or the phone is invalid, otherwise returns new id
     int addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact,
                     const std::string& speciality);
 
-    int addProvider(const std::string& firstName, const std::string& lastName);
-
-    // Adds a slot every SLOT_MINUTES from start up to (not including) end, on the same day
+    // Adds a slot every SLOT_MINUTES from start up to (not including) end, on the same day or at the following midnight
     // returns false if the provider is unknown or the range is invalid
     bool addAvailability(int providerID, const DateTime& start, const DateTime& end);
 

@@ -17,16 +17,13 @@ int AppointmentManager::addPatient(const std::string& firstName, const std::stri
 
 int AppointmentManager::addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact,
                                     const std::string& speciality) {
-    if (firstName.empty() || lastName.empty() || speciality.empty()) {
+    if (firstName.empty() || lastName.empty() || speciality.empty() ||
+        !Contact::isPhoneValid(contact.getPhoneNum())) {
         return -1;
     }
     int id = m_nextProviderId++;
     m_providers.insert({id, Provider(id, firstName, lastName, contact, speciality)});
     return id;
-}
-
-int AppointmentManager::addProvider(const std::string& firstName, const std::string& lastName) {
-    return addProvider(firstName, lastName, Contact("", "", ""), "Primary Care");
 }
 
 bool AppointmentManager::addAvailability(int providerID, const DateTime& start, const DateTime& end) {
@@ -35,7 +32,8 @@ bool AppointmentManager::addAvailability(int providerID, const DateTime& start, 
         return false;
     }
     bool sameDay = start.year == end.year && start.month == end.month && start.day == end.day;
-    if (!sameDay || !(start < end)) {
+    const DateTime midnight = DateTime{start.year, start.month, start.day, 23, 59}.plusMinutes(1);
+    if ((!sameDay && !(end == midnight)) || !(start < end)) {
         return false;
     }
     for (DateTime time = start; time < end; time = time.plusMinutes(SLOT_MINUTES)) {

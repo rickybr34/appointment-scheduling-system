@@ -202,8 +202,13 @@ int main() {
                 lastName = readLine("~Last name: ");
             }
 
-            // register the new provider --> print full name
-            int id = manager.addProvider(firstName, lastName);
+            std::string phone = readLine("~Phone: ");
+            while (!Contact::isPhoneValid(phone)) {
+                std::cout << "~Phone must have 10 digits. Try again.\n";
+                phone = readLine("~Phone: ");
+            }
+
+            int id = manager.addProvider(firstName, lastName, Contact(phone, "", ""), "Primary Care");
 
             // during -1 check, if the provider registration failed, print an error message, otherwise print the new provider's name and id
             if (id == -1) {

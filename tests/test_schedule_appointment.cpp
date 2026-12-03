@@ -83,3 +83,23 @@ TEST_F(ScheduleAppointmentTest, LongerTypesHaveFewerStartTimes) {
     EXPECT_EQ(manager.getAvailableTimes(providerID, AppointmentType::Checkup).size(), 11u);
     EXPECT_EQ(manager.getAvailableTimes(providerID, AppointmentType::NewPatient).size(), 9u);
 }
+
+TEST(DateTimeTest, RollsOverAtCalendarBoundaries) {
+    EXPECT_EQ((DateTime{2026, 11, 18, 23, 45}.plusMinutes(15)), (DateTime{2026, 11, 19, 0, 0}));
+    EXPECT_EQ((DateTime{2024, 2, 28, 23, 45}.plusMinutes(15)), (DateTime{2024, 2, 29, 0, 0}));
+    EXPECT_EQ((DateTime{2026, 2, 28, 23, 45}.plusMinutes(15)), (DateTime{2026, 3, 1, 0, 0}));
+    EXPECT_EQ((DateTime{2026, 12, 31, 23, 45}.plusMinutes(30)), (DateTime{2027, 1, 1, 0, 15}));
+    EXPECT_EQ((DateTime{2027, 1, 1, 0, 0}.plusMinutes(-15)), (DateTime{2026, 12, 31, 23, 45}));
+}
+
+TEST_F(ScheduleAppointmentTest, BooksAcrossMidnightWhenBothSlotsAreOpen) {
+    const DateTime start{2026, 11, 18, 23, 45};
+    const DateTime midnight{2026, 11, 19, 0, 0};
+    ASSERT_TRUE(manager.addAvailability(providerID, start, midnight));
+    EXPECT_FALSE(isListed(AppointmentType::Checkup, start));
+
+    ASSERT_TRUE(manager.addAvailability(providerID, midnight, midnight.plusMinutes(15)));
+    EXPECT_TRUE(isListed(AppointmentType::Checkup, start));
+    EXPECT_GT(manager.bookAppt(patientID, providerID, start, AppointmentType::Checkup), 0);
+    EXPECT_FALSE(isListed(AppointmentType::FollowUp, midnight));
+}
