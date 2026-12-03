@@ -1,9 +1,19 @@
 #include "Provider.h"
 #include <algorithm>
 
+int Provider::nextProviderID = 1;
+
 Provider::Provider(int providerID, const std::string& firstName, const std::string& lastName,
                    const Contact& contact, const std::string& speciality)
     : Person(firstName, lastName, contact), m_providerID(providerID), m_speciality(speciality) {}
+
+Provider::Provider(const std::string& firstName, const std::string& lastName,
+                   const std::string& specialty)
+    : Provider(nextProviderID++, firstName, lastName, Contact("", "", ""), specialty) {}
+
+const std::string& Provider::getSpecialty() const {
+    return getSpeciality();
+}
 
 int Provider::getProviderID() const {
     return m_providerID;

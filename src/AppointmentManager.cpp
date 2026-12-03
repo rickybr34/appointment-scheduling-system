@@ -1,4 +1,5 @@
 #include "AppointmentManager.h"
+#include <algorithm>
 
 int AppointmentManager::addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact) {
     // input validation before assigning new id
@@ -22,6 +23,10 @@ int AppointmentManager::addProvider(const std::string& firstName, const std::str
     int id = m_nextProviderId++;
     m_providers.insert({id, Provider(id, firstName, lastName, contact, speciality)});
     return id;
+}
+
+int AppointmentManager::addProvider(const std::string& firstName, const std::string& lastName) {
+    return addProvider(firstName, lastName, Contact("", "", ""), "Primary Care");
 }
 
 bool AppointmentManager::addAvailability(int providerID, const DateTime& start, const DateTime& end) {
@@ -65,6 +70,18 @@ int AppointmentManager::bookAppt(int patientID, int providerID, const DateTime& 
 
 const std::unordered_map<int, Patient>& AppointmentManager::getPatients() const {
     return m_patients;
+}
+
+// returns a new sorted list of patient IDs in ascending order
+std::vector<int> AppointmentManager::getPatientIDsInOrder() const {
+    std::vector<int> ids;
+    // patient is [id, Patient]
+    for (const auto& patient : m_patients){
+        ids.push_back(patient.first);
+    }
+    std::sort(ids.begin(), ids.end());
+    return ids;
+
 }
 const std::unordered_map<int, Provider>& AppointmentManager::getProviders() const {
     return m_providers;

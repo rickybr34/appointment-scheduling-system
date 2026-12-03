@@ -44,13 +44,8 @@ void scheduleAppointment(AppointmentManager& manager) {
         return;
     }
 
-    std::vector<int> patientIds;
-    for (const auto& entry : manager.getPatients()) {
-        patientIds.push_back(entry.first);
-    }
-    std::sort(patientIds.begin(), patientIds.end());
     std::cout << "\nPatients:\n";
-    for (int id : patientIds) {
+    for (int id : manager.getPatientIDsInOrder()) {
         std::cout << "  " << id << ") " << manager.getPatients().at(id).getFullName() << "\n";
     }
     int patientID = readInt("Patient ID: ");
@@ -117,46 +112,113 @@ void scheduleAppointment(AppointmentManager& manager) {
               << "  Type:     " << toString(type) << " (" << getDurationMinutes(type) << " min)\n\n";
 }
 
+// prints every registered patient in sorted id order
+void viewPatients(const AppointmentManager& manager){
+    const std::unordered_map<int, Patient>& patientsRegistered = manager.getPatients();
+    if(!patientsRegistered.empty()){
+        for (int id : manager.getPatientIDsInOrder()){
+            const Patient& patient = patientsRegistered.at(id);
+            std::cout << "\n------------------------\n~Name:   " << patient.getFullName() << std::endl;
+            std::cout << "~ID:   " << id << std::endl;
+            const Contact& contact = patient.getContact();
+            std::cout << "~Email:   " << contact.getEmail() << std::endl;
+            std::cout << "~Phone:   " << contact.getPhoneNum() << std::endl;
+            std::cout << "~Address: " << contact.getAddress() + "\n------------------------\n" << std::endl;
+
+        }
+    } else {
+        std::cout << "No Patients Registered.\n------------------------\n" << std::endl;
+    }
+
+}
+
 int main() {
-    std::cout << "\nClinic Appointment System\n" << std::endl;
-    
+    std::cout << "\n====================================\n"
+              << "       CLINIC APPOINTMENT SYSTEM\n"
+              << "====================================\n" << std::endl;
+
     AppointmentManager manager;
     addDemoProviders(manager);
 
     // Demo menu to add patients or exit
     while (true){
-        std::cout << "1) Add Patient\n2) Schedule Appointment\n0) Exit\n" << std::endl;
-        std::string choice = readLine("Choose 1, 2 or 0: ");
+        // Remodel this menu to add more functionality as needed
+        std::cout << "1. Register Patient\n"
+                << "2. View Patients\n\n"
+
+                << "3. Register Provider\n"
+                << "4. View Providers\n"
+                << "5. Manage Provider Availability\n\n"
+
+                << "6. Schedule Appointment\n"
+                << "7. View Appointments\n"
+                << "8. View Waitlists\n\n"
+
+                << "0. Exit\n\n"
+                << "====================================" << std::endl;
+
+        std::string choice = readLine("~Pick your selection: ");
 
         if (choice == "1") {
-            std::string firstName = readLine("First name: ");
+            std::string firstName = readLine("\n------------------------\n~First name: ");
             while (firstName.empty()) {
-                std::cout << "First name is required. Try again.\n";
-                firstName = readLine("First name: ");
+                std::cout << "~First name is required. Try again.\n";
+                firstName = readLine("~First name: ");
             }
-            std::string lastName = readLine("Last name: ");
+            std::string lastName = readLine("~Last name: ");
             while (lastName.empty()) {
-                std::cout << "Last name is required. Try again.\n";
+                std::cout << "~Last name is required. Try again.\n";
                 lastName = readLine("Last name: ");
             }
-            std::string phone = readLine("Phone: ");
+            std::string phone = readLine("~Phone: ");
             while (!Contact::isPhoneValid(phone)) {
-                std::cout << "Phone must have 10 digits. Try again.\n";
-                phone = readLine("Phone: ");
+                std::cout << "~Phone must have 10 digits. Try again.\n";
+                phone = readLine("~Phone: ");
             }
-            std::string email = readLine("Email: ");
-            std::string address = readLine("Address: ");
+            std::string email = readLine("~Email: ");
+            std::string address = readLine("~Address: " );
 
             int id = manager.addPatient(firstName, lastName, Contact(phone, address, email));
             if (id == -1) {
                 std::cout << "Error: Patient failed to be registered. Make sure all fields are input correctly.\n";
             } else {
-                std::cout << "\nNew patient " << firstName << " " << lastName << " registered with ID: " << id << "\n\n";
+                std::cout << "\nNew patient " << firstName << " " << lastName << " registered with ID: " << id << "\n------------------------\n\n";
             }
         } else if (choice == "2") {
+            std::cout << "\nPatients:" << std::endl;
+            viewPatients(manager);
+
+        // Setup for provider
+        } else if (choice == "3") {
+            std::string firstName = readLine("\n------------------------\n~First name: ");
+            while (firstName.empty()) {
+                std::cout << "~First name is required. Try again.\n";
+                firstName = readLine("~First name: ");
+            }
+
+            std::string lastName = readLine("~Last name: ");
+            while (lastName.empty()) {
+                std::cout << "~Last name is required. Try again.\n";
+                lastName = readLine("~Last name: ");
+            }
+
+            // register the new provider --> print full name
+            int id = manager.addProvider(firstName, lastName);
+
+            // during -1 check, if the provider registration failed, print an error message, otherwise print the new provider's name and id
+            if (id == -1) {
+                std::cout << "Provider registration failed.\n";
+            } else {
+                std::cout << "\nNew provider " << firstName << " " << lastName
+                        << " registered with ID: " << id << "\n------------------------\n\n";
+            }
+
+        } else if (choice == "6") {
             scheduleAppointment(manager);
         } else if (choice == "0") {
-            break;
+                break;
+        } else { // additional condition, for reattempting the menu if the user input is invalid
+            std::cout << "Invalid selection. Please try again.\n------------------------\n";
         }
     }
     return 0;

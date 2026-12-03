@@ -18,6 +18,8 @@ public:
     int addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact,
                     const std::string& speciality);
 
+    int addProvider(const std::string& firstName, const std::string& lastName);
+
     // Adds a slot every SLOT_MINUTES from start up to (not including) end, on the same day
     // returns false if the provider is unknown or the range is invalid
     bool addAvailability(int providerID, const DateTime& start, const DateTime& end);
@@ -30,6 +32,7 @@ public:
     int bookAppt(int patientID, int providerID, const DateTime& start, AppointmentType type);
 
     const std::unordered_map<int, Patient>& getPatients() const;
+    std::vector<int> getPatientIDsInOrder() const;
     const std::unordered_map<int, Provider>& getProviders() const;
     const std::vector<Appointment>& getAppointments() const;
 

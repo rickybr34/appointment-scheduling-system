@@ -9,6 +9,8 @@ class Person {
 public:
     Person(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
+    const std::string& getFirstName() const;
+    const std::string& getLastName() const;
     std::string getFullName() const;
     const Contact& getContact() const;
 

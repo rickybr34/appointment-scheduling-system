@@ -9,3 +9,11 @@ std::string Person::getFullName() const {
 const Contact& Person::getContact() const {
     return m_contact;
 }
+
+const std::string& Person::getFirstName() const {
+    return m_firstName;
+}
+
+const std::string& Person::getLastName() const {
+    return m_lastName;
+}
