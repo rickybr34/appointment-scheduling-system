@@ -47,5 +47,9 @@ std::vector<int> AppointmentManager::getPatientIDsInOrder() const {
         m_providers.push_back(provider);
 
         return id;
+    }
 
-}
+    // return all registered providers
+    const std::vector<Provider>& AppointmentManager::getProviders() const {
+        return m_providers;
+    }

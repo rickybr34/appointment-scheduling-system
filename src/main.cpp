@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <string>
 #include "AppointmentManager.h"
@@ -30,6 +31,24 @@ void viewPatients(const AppointmentManager& manager){
     }
 
 }
+
+// print for provider inforamtion
+void viewProviders(const AppointmentManager& manager) {
+    const std::vector<Provider>& providers = manager.getProviders();
+
+    // setup lastName and ID only
+    if (!providers.empty()) {
+        for (const Provider& provider : providers) {
+            std::cout << "\n------------------------\n";
+            std::cout << "~Dr." << provider.getLastName() << std::endl;
+            std::cout << "~ID: " << provider.getProviderID()
+                      << "\n------------------------\n" << std::endl;
+        }
+    } else {
+        std::cout << "No Providers Registered.\n------------------------\n" << std::endl;
+    }
+}
+
 
 int main() {                // HEADER
     std::cout << "\n====================================\n"
@@ -110,6 +129,11 @@ int main() {                // HEADER
                 std::cout << "\nNew provider " << firstName << " " << lastName
                         << " registered with ID: " << id << "\n------------------------\n\n";
             }
+
+        // Setup for provider view
+        } else if (choice == "4") {
+            std::cout << "\nProviders:" << std::endl;
+            viewProviders(manager);
 
         // exist the program
         } else if (choice == "0") {

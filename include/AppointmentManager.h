@@ -16,6 +16,9 @@ public:
     // Returns all registered patients in read only view
     const std::unordered_map<int, Patient>& getPatients() const;
 
+    // returns all registered providers
+    const std::vector<Provider>& getProviders() const;
+
     // returns a new sorted list of patient IDs in ascending order
     std::vector<int> getPatientIDsInOrder() const;
 
