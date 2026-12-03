@@ -1,4 +1,3 @@
-
 #ifndef PROVIDER_H
 #define PROVIDER_H
 
@@ -19,7 +18,13 @@ public:
              const std::string& last,
              const std::string& providerSpecialty);
 
-    // Setup the returns provider information (for id,fName,lName,specialty)
+    // Creates a provider using an existing ID when loading saved data
+    Provider(int id,
+             const std::string& first,
+             const std::string& last,
+             const std::string& providerSpecialty);
+
+    // Returns provider information
     int getProviderID() const;
     std::string getFirstName() const;
     std::string getLastName() const;

@@ -25,6 +25,9 @@ public:
     // Provider functions, returns the new provider id if successful, otherwise returns -1
     int addProvider(const std::string& firstName, const std::string& lastName);
 
+    // this adds a provide that was loaded from saved data only
+    void loadProvider(const Provider& provider);
+
 private:
     std::unordered_map<int, Patient> m_patients;
     int m_nextPatientId = 1;

@@ -45,8 +45,12 @@ std::vector<int> AppointmentManager::getPatientIDsInOrder() const {
         Provider provider(firstName, lastName, "Primary Care");
         int id = provider.getProviderID();
         m_providers.push_back(provider);
-
         return id;
+    }
+
+    // Continues adds a previously saved provider to the provider list
+    void AppointmentManager::loadProvider(const Provider& provider) {
+        m_providers.push_back(provider);
     }
 
     // return all registered providers
