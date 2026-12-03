@@ -7,7 +7,7 @@ class Contact {
 public:
     Contact(const std::string& phoneNum, const std::string& address, const std::string& email);
 
-    // True if phone number only has 10 digits
+    // Returns true only if the whole phone number string input matches pattern by regex rules
     static bool isPhoneValid(const std::string& phoneNum);
 
     const std::string& getPhoneNum() const;

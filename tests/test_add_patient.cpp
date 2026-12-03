@@ -28,3 +28,33 @@ TEST(AddPatientTest, UniqueIds) {
     int patient2 = manager.addPatient("Jane", "Doe", contact2);
     EXPECT_EQ(patient2, 2);
 }
+
+TEST(PhoneNumValidationTest, LettersRejected) {
+    AppointmentManager manager;
+    Contact contact("123a456c1234", "100 Main st", "jsmith@umb.com");
+    EXPECT_EQ(manager.addPatient("John", "Smith", contact), -1);
+}
+
+TEST(PhoneNumValidationTest, IncorrectFormRejected) {
+    AppointmentManager manager;
+    Contact contact("(123 123 4567", "100 Main st", "jsmith@umb.com");
+    EXPECT_EQ(manager.addPatient("John", "Smith", contact), -1);
+}
+
+TEST(PhoneNumValidationTest, IncorrectFormAreaCodeInParen) {
+    AppointmentManager manager;
+    Contact contact("(123) 123 4567", "100 Main st", "jsmith@umb.com");
+    EXPECT_EQ(manager.addPatient("John", "Smith", contact), -1);
+}
+
+TEST(PhoneNumValidationTest, Valid10Digits) {
+    AppointmentManager manager;
+    Contact contact("123-123-4567", "100 Main st", "jsmith@umb.com");
+    EXPECT_EQ(manager.addPatient("John", "Smith", contact), 1);
+}
+
+TEST(PhoneNumValidationTest, RejectTooManyNumbers) {
+    AppointmentManager manager;
+    Contact contact("123-456-78901", "100 Main st", "jsmith@umb.com");
+    EXPECT_EQ(manager.addPatient("John", "Smith", contact), -1);
+}

@@ -70,7 +70,7 @@ int main() {                // HEADER
             }
             std::string phone = readLine("~Phone: ");
             while (!Contact::isPhoneValid(phone)) {
-                std::cout << "~Phone must have 10 digits. Try again.\n";
+                std::cout << "~Phone must have 10 digits. Enter in the format XXX-XXX-XXXX. Try again.\n";
                 phone = readLine("~Phone: ");
             }
             std::string email = readLine("~Email: ");
