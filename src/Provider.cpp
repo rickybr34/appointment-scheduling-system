@@ -13,6 +13,21 @@ Provider::Provider(const std::string& first,
       specialty(providerSpecialty) {
 }
 
+// Restores a provider with an existing ID
+Provider::Provider(int id,
+                   const std::string& first,
+                   const std::string& last,
+                   const std::string& providerSpecialty)
+    : providerID(id),
+      firstName(first),
+      lastName(last),
+      specialty(providerSpecialty) {
+
+    if (id >= nextProviderID) {
+        nextProviderID = id + 1;
+    }
+}
+
 // 1. to returns the provider ID
 int Provider::getProviderID() const {
     return providerID;

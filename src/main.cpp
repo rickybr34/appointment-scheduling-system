@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include "AppointmentManager.h"
+#include "DataStorage.h"
 
 
 // prints a prompt (ex. "First name: "), reads one line of user input and returns it
@@ -57,6 +58,10 @@ int main() {                // HEADER
     
     AppointmentManager manager;
 
+    // Load previously saved providers when the program starts
+    DataStorage::loadProviders(manager);
+
+    
     // Demo menu to add patients or exit
     while (true){
         // Remodel this menu to add more functionality as needed
@@ -126,6 +131,9 @@ int main() {                // HEADER
             if (id == -1) {
                 std::cout << "Provider registration failed.\n";
             } else {
+                // Save the updated provider list to the CSV file
+                DataStorage::saveProviders(manager);
+
                 std::cout << "\nNew provider " << firstName << " " << lastName
                         << " registered with ID: " << id << "\n------------------------\n\n";
             }
