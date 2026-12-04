@@ -63,7 +63,7 @@ void scheduleAppointment(AppointmentManager& manager) {
     std::cout << "\nProviders:\n";
     for (int id : providerIds) {
         const Provider& provider = manager.getProviders().at(id);
-        std::cout << "  " << id << ") " << provider.getFullName() << " (" << provider.getSpeciality() << ")\n";
+        std::cout << "  " << id << ") " << provider.getFullName() << " (" << provider.getSpecialty() << ")\n";
     }
     int providerID = readInt("Provider ID: ");
     while (manager.getProviders().count(providerID) == 0) {
