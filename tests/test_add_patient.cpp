@@ -29,6 +29,15 @@ TEST(AddPatientTest, UniqueIds) {
     EXPECT_EQ(patient2, 2);
 }
 
+TEST(PatientTest, WithInheritsPerson) {
+    Patient patient(1, "John", "Smith", Contact("123-456-7891", "100 Main st", "jsmith@umb.com"));
+    const Person& person = patient;
+    EXPECT_EQ(person.getFirstName(), "John");
+    EXPECT_EQ(person.getLastName(), "Smith");
+    EXPECT_EQ(person.getFullName(), "John Smith");
+    EXPECT_EQ(person.getContact().getPhoneNum(), "123-456-7891");
+}
+
 TEST(PhoneNumValidationTest, LettersRejected) {
     AppointmentManager manager;
     Contact contact("123a456c1234", "100 Main st", "jsmith@umb.com");
