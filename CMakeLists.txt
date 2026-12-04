@@ -18,6 +18,7 @@ add_executable(ClinicApp
     src/Provider.cpp
     src/TimeSlot.cpp
     src/Waitlist.cpp
+    src/DataStorage.cpp
 )
 
 target_include_directories(ClinicApp PRIVATE include)
@@ -85,6 +86,7 @@ if(BUILD_TESTING)
         src/Provider.cpp
         src/TimeSlot.cpp
         src/Waitlist.cpp
+        src/DataStorage.cpp
     )
 
     target_include_directories(clinic_tests PRIVATE include)

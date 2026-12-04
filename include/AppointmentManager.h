@@ -34,6 +34,9 @@ public:
     const std::unordered_map<int, Provider>& getProviders() const;
     const std::vector<Appointment>& getAppointments() const;
 
+    // this adds a provide that was loaded from saved data only
+    void loadProvider(const Provider& provider);
+
 private:
     std::unordered_map<int, Patient> m_patients;
     int m_nextPatientId = 1;
