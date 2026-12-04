@@ -16,7 +16,6 @@ public:
              const std::string& specialty);
 
     int getProviderID() const;
-    const std::string& getSpeciality() const;
 
     const std::string& getSpecialty() const;
 
