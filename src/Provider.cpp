@@ -12,14 +12,14 @@ Provider::Provider(const std::string& firstName, const std::string& lastName,
     : Provider(nextProviderID++, firstName, lastName, Contact("", "", ""), specialty) {}
 
 const std::string& Provider::getSpecialty() const {
-    return getSpeciality();
+    return getSpecialty();
 }
 
 int Provider::getProviderID() const {
     return m_providerID;
 }
-const std::string& Provider::getSpeciality() const {
-    return m_speciality;
+const std::string& Provider::getSpecialty() const {
+    return m_specialty;
 }
 
 void Provider::addAvailability(const TimeSlot& slot) {
