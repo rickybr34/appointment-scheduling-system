@@ -8,7 +8,7 @@ TEST(ProviderTest, CreateProvider) {
 
     EXPECT_EQ(provider.getFirstName(), "Tien");
     EXPECT_EQ(provider.getLastName(), "Le");
-    EXPECT_EQ(provider.getSpeciality(), "Ophthalmologist");
+    EXPECT_EQ(provider.getSpecialty(), "Ophthalmologist");
     EXPECT_EQ(provider.getProviderID(), 42);
     EXPECT_EQ(provider.getContact().getPhoneNum(), contact.getPhoneNum());
 }
