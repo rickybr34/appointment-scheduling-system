@@ -5,23 +5,21 @@ int Provider::nextProviderID = 1;
 
 // Initializes provider information and assigns a unique ID
 Provider::Provider(const std::string& first,
-                   const std::string& last,
-                   const std::string& providerSpecialty)
+                   const std::string& last)
+
     : providerID(nextProviderID++),
       firstName(first),
-      lastName(last),
-      specialty(providerSpecialty) {
+      lastName(last) {
 }
 
 // Restores a provider with an existing ID
 Provider::Provider(int id,
                    const std::string& first,
-                   const std::string& last,
-                   const std::string& providerSpecialty)
+                   const std::string& last)
+
     : providerID(id),
       firstName(first),
-      lastName(last),
-      specialty(providerSpecialty) {
+      lastName(last) {
 
     if (id >= nextProviderID) {
         nextProviderID = id + 1;
@@ -43,7 +41,3 @@ std::string Provider::getLastName() const {
     return lastName;
 }
 
-// 4. to returns the provider's specialty
-std::string Provider::getSpecialty() const {
-    return specialty;
-}

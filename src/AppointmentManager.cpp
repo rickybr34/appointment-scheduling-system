@@ -42,7 +42,7 @@ std::vector<int> AppointmentManager::getPatientIDsInOrder() const {
 
         // create a new provider with the given names and a default specialty of "Primary Care"
         // as our team agreed to focus only PCP at this clinic
-        Provider provider(firstName, lastName, "Primary Care");
+        Provider provider(firstName, lastName);
         int id = provider.getProviderID();
         m_providers.push_back(provider);
         return id;

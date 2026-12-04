@@ -51,7 +51,7 @@ void DataStorage::loadProviders(AppointmentManager& manager) {
         try {
             int id = std::stoi(idText);
 
-            Provider provider(id, firstName, lastName, "Primary Care");
+            Provider provider(id, firstName, lastName);
             manager.loadProvider(provider);
         }
         catch (const std::exception&) {
