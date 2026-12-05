@@ -10,14 +10,9 @@
 class Provider : public Person {
 public:
     Provider(int providerID, const std::string& firstName, const std::string& lastName,
-             const Contact& contact, const std::string& speciality);
-
-    Provider(const std::string& firstName, const std::string& lastName,
-             const std::string& specialty);
+             const Contact& contact);
 
     int getProviderID() const;
-
-    const std::string& getSpecialty() const;
 
     // Adds a slot to the availability; ignored if a slot already exists at that time
     void addAvailability(const TimeSlot& slot);
@@ -35,9 +30,7 @@ private:
     TimeSlot* findSlot(const DateTime& dateTime);
     const TimeSlot* findSlot(const DateTime& dateTime) const;
 
-    static int nextProviderID;
     int m_providerID;
-    std::string m_speciality;
     std::vector<TimeSlot> m_availability;
 };
 
