@@ -18,7 +18,9 @@ const std::string& Provider::getSpecialty() const {
 int Provider::getProviderID() const {
     return m_providerID;
 }
-
+const std::string& Provider::getSpecialty() const {
+    return m_speciality;
+}
 void Provider::addAvailability(const TimeSlot& slot) {
     if (findSlot(slot.getDateTime()) != nullptr) {
         return;
