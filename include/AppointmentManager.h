@@ -37,6 +37,9 @@ public:
     // this adds a provide that was loaded from saved data only
     void loadProvider(const Provider& provider);
 
+    // Cancels appointments
+    bool cancelAppointment(int appointmentID);
+
 private:
     std::unordered_map<int, Patient> m_patients;
     int m_nextPatientId = 1;

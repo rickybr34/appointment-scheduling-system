@@ -4,31 +4,36 @@
 #include <string.h>
 #include <map>
 #include <vector>
-#include <Appointment.h>
-
-//NOTE: Many parts are commented out since they need items in branch 4-create-appointment
+#include "Appointment.h"
 
 //Info stored in the waitlist
 struct WaitListEntry {
     int patientID;
     int providerID;
     int requestID;
-    // DateTime requestedTime;
-    // AppointmentType Type;
+    DateTime requestedTime;
+    AppointmentType type;
 };
 
 class Waitlist {
     private:
         //Sorted map of waitlisted appointments
-        // std::map<DateTime, std::vector<WaitListEntry>> m_waitlist;
+        std::map<DateTime, std::vector<WaitListEntry>> m_waitlist;
         int m_nextRequestID = 1;
 
     public:
-        int addRequest(const WaitListEntry& entry);
+        //Adds a patient appointment to the waitlist
+        int waitlistAddition(int providerID, int patientID, 
+                                DateTime requestedTime, AppointmentType type);
 
+        //Removes an waitlisted appointment by it's ID
         bool removeRequest(int requestID);
         
+        //Checks if the waitlist is empty
         bool isEmpty() const;
+
+        //Returns all requests in order
+        std::vector<WaitListEntry> getRequests() const;
 };
 
 #endif

@@ -31,6 +31,9 @@ public:
     // Books every slot covering [start, start + minutes); returns false and books nothing if not available
     bool bookSlots(const DateTime& start, int minutes);
 
+    // Frees booked slots
+    bool freeSlots(const DateTime& start, int minutes);
+
 private:
     TimeSlot* findSlot(const DateTime& dateTime);
     const TimeSlot* findSlot(const DateTime& dateTime) const;
