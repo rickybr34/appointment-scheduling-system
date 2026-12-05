@@ -15,8 +15,8 @@ void DataStorage::saveProviders(const AppointmentManager& manager) {
     // as the header row, I will setup as "providerID,firstName,lastName"
     file << "providerID,firstName,lastName\n";
 
-    for (const Provider& provider : manager.getProviders()) {
-    file << provider.getProviderID() << ","
+    for (const auto& [id, provider] : manager.getProviders()) {
+    file << id << ","
          << provider.getFirstName() << ","
          << provider.getLastName() << "\n";
 }
