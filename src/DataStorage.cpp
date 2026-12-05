@@ -15,12 +15,11 @@ void DataStorage::saveProviders(const AppointmentManager& manager) {
     // as the header row, I will setup as "providerID,firstName,lastName"
     file << "providerID,firstName,lastName\n";
 
-    for (const Provider& provider : manager.getProviders()) {
-        file << provider.getProviderID() << ","
-             << provider.getFirstName() << ","
-             << provider.getLastName() << "\n";
-    }
-
+    for (const auto& [id, provider] : manager.getProviders()) {
+    file << id << ","
+         << provider.getFirstName() << ","
+         << provider.getLastName() << "\n";
+}
     file.close();
 }
 
@@ -49,15 +48,20 @@ void DataStorage::loadProviders(AppointmentManager& manager) {
         std::getline(ss, lastName, ',');
 
         try {
-            int id = std::stoi(idText);
+    int providerID = std::stoi(idText);
 
-            Provider provider(id, firstName, lastName);
-            manager.loadProvider(provider);
+    Provider provider(
+        providerID,
+        firstName,
+        lastName,
+        Contact("", "", ""),
+        "Primary Care"
+    );
+    manager.loadProvider(provider);
+}
+catch (const std::exception&) {
+    // Skip rows with invalid provider IDs
+            }
         }
-        catch (const std::exception&) {
-            // Skip rows with invalid provider IDs
-        }
-    }
-
     file.close();
 }

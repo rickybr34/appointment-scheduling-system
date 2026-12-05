@@ -4,6 +4,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "Appointment.h"
 #include "Patient.h"
 #include "Provider.h"
 
@@ -13,17 +14,25 @@ public:
     // returns -1 if a name is empty or phone is not valid, otherwise returns new id
     int addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
-    // Returns all registered patients in read only view
+    // Registers a new provider; returns -1 if a name or speciality is empty or the phone is invalid, otherwise returns new id
+    int addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact,
+                    const std::string& speciality);
+
+    // Adds a slot every SLOT_MINUTES from start up to (not including) end, on the same day or at the following midnight
+    // returns false if the provider is unknown or the range is invalid
+    bool addAvailability(int providerID, const DateTime& start, const DateTime& end);
+
+    // Start times where the provider can fit an appointment of the given type
+    std::vector<DateTime> getAvailableTimes(int providerID, AppointmentType type) const;
+
+    // Books an appointment and closes the provider's slots it covers
+    // returns -1 if the patient or provider is unknown or the time is not fully available, otherwise returns new id
+    int bookAppt(int patientID, int providerID, const DateTime& start, AppointmentType type);
+
     const std::unordered_map<int, Patient>& getPatients() const;
-
-    // returns all registered providers
-    const std::vector<Provider>& getProviders() const;
-
-    // returns a new sorted list of patient IDs in ascending order
     std::vector<int> getPatientIDsInOrder() const;
-
-    // Provider functions, returns the new provider id if successful, otherwise returns -1
-    int addProvider(const std::string& firstName, const std::string& lastName);
+    const std::unordered_map<int, Provider>& getProviders() const;
+    const std::vector<Appointment>& getAppointments() const;
 
     // this adds a provide that was loaded from saved data only
     void loadProvider(const Provider& provider);
@@ -31,8 +40,10 @@ public:
 private:
     std::unordered_map<int, Patient> m_patients;
     int m_nextPatientId = 1;
-
-    std::vector<Provider> m_providers;      // store all registerd providers
+    std::unordered_map<int, Provider> m_providers;
+    int m_nextProviderId = 1;
+    std::vector<Appointment> m_appointments;
+    int m_nextAppointmentId = 1;
 };
 
 #endif
