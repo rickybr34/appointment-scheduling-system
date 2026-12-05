@@ -87,3 +87,10 @@ const std::unordered_map<int, Provider>& AppointmentManager::getProviders() cons
 const std::vector<Appointment>& AppointmentManager::getAppointments() const {
     return m_appointments;
 }
+void AppointmentManager::loadProvider(const Provider& provider) {
+    m_providers.insert_or_assign(provider.getProviderID(), provider);
+
+    if (provider.getProviderID() >= m_nextProviderId) {
+        m_nextProviderId = provider.getProviderID() + 1;
+    }
+}
