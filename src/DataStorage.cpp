@@ -48,16 +48,20 @@ void DataStorage::loadProviders(AppointmentManager& manager) {
         std::getline(ss, lastName, ',');
 
         try {
-           Provider provider(
-                id,
-                firstName,
-                lastName,
-                Contact("", "", ""),
-                "Primary Care"
-);
-manager.loadProvider(provider);
-        catch (const std::exception&) {
-            // Skip rows with invalid provider IDs
+    int providerID = std::stoi(idText);
+
+    Provider provider(
+        providerID,
+        firstName,
+        lastName,
+        Contact("", "", ""),
+        "Primary Care"
+    );
+    manager.loadProvider(provider);
+}
+catch (const std::exception&) {
+    // Skip rows with invalid provider IDs
+}
         }
     }
 
