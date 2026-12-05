@@ -423,6 +423,37 @@ void viewPatients(const AppointmentManager& manager){
 
 }
 
+//Prints every waitlisted appointment
+void viewWaitlist(const Waitlist& waitlist) {
+    //Getting all waitlist requests
+    std::vector<WaitListEntry> listedRequests = waitlist.getRequests();
+
+    //Checking if the waitlist is empty
+    if (listedRequests.empty()) {
+        std::cout << "\nThere are no waitlisted appointment right now.\n";
+        return;
+    }
+
+    std::cout << "\n========== Current Waitlist ==========\n";
+
+    //Displaying all waitlisted appointments
+    for (const WaitListEntry& request : listedRequests) {
+        std::cout << "Requested Date and Time: "
+                  << request.requestedTime.toString() << "\n";
+        
+        std::cout << "Request ID: "
+                  << request.requestID << "\n";
+
+        std::cout << "Patient ID: "
+                  << request.patientID << "\n";
+        
+        std::cout << "Provider ID: "
+                  << request.providerID << "\n";
+        
+        std::cout << "--------------------------\n";
+    }
+}
+
 int main() {
     std::cout << "\n====================================\n"
               << "       CLINIC APPOINTMENT SYSTEM\n"
@@ -531,7 +562,7 @@ int main() {
             std::cout << "View Appointments not ready yet!\n\n";
         //View Waitlists
         } else if (choice == "8") {
-            std::cout << "name \n";
+            viewWaitlist(waitlist);
         //Cancel appointments
         } else if (choice == "9") {
             cancelAppointment(manager, waitlist);
