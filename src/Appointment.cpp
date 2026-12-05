@@ -46,3 +46,18 @@ AppointmentStatus Appointment::getStatus() const {
 void Appointment::setStatus(AppointmentStatus status) {
     m_status = status;
 }
+
+std::string Appointment::toStringAppStatus(AppointmentStatus status) const {
+    switch (status) {
+        case AppointmentStatus::Scheduled:
+            return "Scheduled";
+        case AppointmentStatus::Waitlisted:
+            return "Waitlisted";
+        case AppointmentStatus::Cancelled:
+            return "Cancelled";
+        case AppointmentStatus::Completed:
+            return "Completed";
+        default:
+            return "Error";
+    }
+}

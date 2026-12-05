@@ -126,7 +126,7 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
             std::cout << "Request ID: " << requestID << "\n";
             std::cout << "Appointment ID: " << appointmentID << "\n\n";
         }
-        
+
         return;
     }
     std::cout << "\nAppointment " << appointmentID << " scheduled:\n"
@@ -136,8 +136,24 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
               << "  Type:     " << toString(type) << " (" << getDurationMinutes(type) << " min)\n\n";
 }
 
-// Cancels appointment
-void cancelAppointment(AppointmentManager& manager) {
+//Finds a schduled appointment
+bool isValidAppointment (const Appointment& appointment, int appointmentID,
+int patientID, int providerID) {
+    return appointment.getAppointmentID() == appointmentID &&
+           appointment.getPatientID() == patientID &&
+           appointment.getProviderID() == providerID &&
+           appointment.getStatus() == AppointmentStatus::Scheduled;
+}
+
+//Finds waitlisted appointment
+bool isValidRequest (const WaitListEntry request, int requestID, int patientID, int providerID) {
+    return request.requestID == requestID &&
+           request.patientID == patientID &&
+           request.providerID == providerID;
+}
+
+// Cancels appointments
+void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
     if (manager.getPatients().empty()) {
         std::cout << "No patients registered yet. Add a patient first.\n\n";
         return;
@@ -178,76 +194,212 @@ void cancelAppointment(AppointmentManager& manager) {
 
     // Display found schdeduled appointments
     bool foundAppointments = false;
+    int appointmentStatus;
 
-    std::cout << "\nScheduled Appointments:\n";
-    
-    //Goes through all appointments
-    for (const Appointment& appointment : manager.getAppointments()) {
-        if (appointment.getPatientID() == patientID &&
-            appointment.getProviderID() == providerID &&
-            appointment.getStatus() == AppointmentStatus::Scheduled) {
-            
-            foundAppointments = true;
-            
-            //Displaying all appointment(s) found
-            std::cout << "Appointment ID: "
-                    << appointment.getAppointmentID() << "\n";
+    std::cout << "What is the appointment status? (0 = scheduled, 1 = Waitlisted, 2 = unsure)";
+    appointmentStatus = readInt("Status: ");
 
-            std::cout << "Date and Time: "
-                    << appointment.getDateTime().toString() << "\n";
-
-            std::cout << "Duration: "
-                    << appointment.getDurationMinutes() << " minutes\n";
-
-            std::cout << "--------------------------\n";
-        }
+    //Check status input
+    while (appointmentStatus < 0 || appointmentStatus > 2) {
+        std::cout << "invaild status number";
+        appointmentStatus = readInt("Status: ");
     }
 
-    //Checking if appointments were found
-    if (!foundAppointments) {
-        std::cout << "No scheduled appointments found.\n\n";
-        return;
-    }
+    if (appointmentStatus == 0) {
+        //Searching for Scheduled Appointments
+        std::cout << "\nScheduled Appointments:\n";
+        //Goes through Scheduled appointments
+        for (const Appointment& appointment : manager.getAppointments()) {
+            if (appointment.getPatientID() == patientID &&
+                appointment.getProviderID() == providerID &&
+                appointment.getStatus() == AppointmentStatus::Scheduled) {
+                
+                foundAppointments = true;
+                
+                //Displaying all appointment(s) found
+                std::cout << "Appointment ID: "
+                        << appointment.getAppointmentID() << "\n";
 
-    //Asking which appointment to cancel
-    int appointmentID = readInt("Please enter the Appointment ID: ");
+                std::cout << "Date and Time: "
+                        << appointment.getDateTime().toString() << "\n";
 
-    //Checking if the selected appointment belongs to this patient/provider
-    auto found = std::find_if(
-        manager.getAppointments().begin(),
-        manager.getAppointments().end(),
-        [appointmentID, patientID, providerID](const Appointment& appointment) {
-            return appointment.getAppointmentID() == appointmentID &&
-                   appointment.getPatientID() == patientID &&
-                   appointment.getProviderID() == providerID &&
-                   appointment.getStatus() == AppointmentStatus::Scheduled;
+                std::cout << "Duration: "
+                        << appointment.getDurationMinutes() << " minutes\n";
+
+                std::cout << "--------------------------\n";
+            }
         }
-    );
 
-    while (found == manager.getAppointments().end()) {
-        std::cout << "Invalid Appointment ID. Try again.\n";
-        appointmentID = readInt("Appointment ID: ");
+        //Checking if appointments were found
+        if (!foundAppointments) {
+            std::cout << "No scheduled appointments found.\n\n";
+            return;
+        }
 
-        found = std::find_if(
+        //Asking which appointment to cancel
+        int appointmentID = readInt("Please enter the Appointment ID: ");
+
+        //Checking if the selected appointment belongs to this patient/provider
+        auto found = std::find_if(
             manager.getAppointments().begin(),
             manager.getAppointments().end(),
             [appointmentID, patientID, providerID](const Appointment& appointment) {
-                return appointment.getAppointmentID() == appointmentID &&
-                       appointment.getPatientID() == patientID &&
-                       appointment.getProviderID() == providerID &&
-                       appointment.getStatus() == AppointmentStatus::Scheduled;
+                return isValidAppointment(appointment, appointmentID, patientID, providerID);
             }
         );
-    }
 
-    //Canceling appointment
-    bool success = manager.cancelAppointment(appointmentID);
+        while (found == manager.getAppointments().end()) {
+            std::cout << "Invalid Appointment ID. Try again.\n";
+            appointmentID = readInt("Appointment ID: ");
 
-    if (success) {
-        std::cout << "Appointment successfully cancelled!\n\n";
-    }
-    else {
-        std::cout << "Unable to cancel appointment.\n\n";
+            found = std::find_if(
+                manager.getAppointments().begin(),
+                manager.getAppointments().end(),
+                [appointmentID, patientID, providerID](const Appointment& appointment) {
+                    return isValidAppointment(appointment, appointmentID, patientID, providerID);
+                }
+            );
+        }
+
+        //Canceling appointment
+        bool success = manager.cancelAppointment(appointmentID);
+
+        if (success) {
+            std::cout << "Appointment successfully cancelled!\n\n";
+        }
+        else {
+            std::cout << "Unable to cancel appointment.\n\n";
+        }
+    } else if (appointmentStatus == 1) {
+        //Searching for waitlisted appointments
+        std::cout << "\nWaitlisted Appointments:\n";
+
+        for (const WaitListEntry& request : waitlist.getRequests()) {
+            if (request.patientID == patientID && request.providerID == providerID) {
+                //
+                foundAppointments = true;
+
+                //Displaying all appointment(s) found
+                std::cout << "Request ID: "
+                        << request.requestID << "\n";
+
+                std::cout << "Date and Time: "
+                        << request.requestedTime.toString() << "\n";
+
+                std::cout << "--------------------------\n";
+            }
+        }
+
+        //Checking if appointments were found
+        if (!foundAppointments) {
+            std::cout << "No matching appointments found.\n\n";
+            return;
+        }
+
+        //Asking which waitlisted appointment to remove
+        int requestID = readInt("Please enter the Request ID: ");
+
+        //Checking if the selected appointment belongs to this patient/provider
+        auto found = std::find_if (
+                waitlist.getRequests().begin(),
+                waitlist.getRequests().end(),
+                [requestID, patientID, providerID](const WaitListEntry& request) {
+                    return isValidRequest(request, requestID, patientID, providerID);
+                }
+        );
+
+        while (found == waitlist.getRequests().end()) {
+            std::cout << "Invalid Appointment ID. Try again.\n";
+            requestID = readInt("request ID: ");
+
+            found = std::find_if(
+                waitlist.getRequests().begin(),
+                waitlist.getRequests().end(),
+                [requestID, patientID, providerID](const WaitListEntry& request) {
+                    return isValidRequest(request, requestID, patientID, providerID);
+                }
+            );
+        }
+        
+
+        //Canceling appointment
+        bool success = waitlist.removeRequest(requestID);
+
+        if (success) {
+            std::cout << "Waitlisted Appointment successfully cancelled!\n\n";
+        }
+        else {
+            std::cout << "Unable to cancel waitlisted appointment.\n\n";
+        }
+    } else if (appointmentStatus == 2) {
+        //Searching all appointments
+        std::cout << "\nAll Appointments:\n";
+
+        //Goes through all appointments
+        for (const Appointment& appointment : manager.getAppointments()) {
+            if (appointment.getPatientID() == patientID &&
+                appointment.getProviderID() == providerID) {  
+                foundAppointments = true;
+                
+                //Displaying all appointment(s) found
+                std::cout << "Appointment ID: "
+                        << appointment.getAppointmentID() << "\n";
+
+                std::cout << "Date and Time: "
+                        << appointment.getDateTime().toString() << "\n";
+
+                std::cout << "Status: "
+                        << appointment.toStringAppStatus(appointment.getStatus()) << "\n";
+
+                std::cout << "Duration: "
+                        << appointment.getDurationMinutes() << " minutes\n";
+
+                std::cout << "--------------------------\n";
+            }
+
+            //Checking if appointments were found
+            if (!foundAppointments) {
+                std::cout << "No matching appointments found.\n\n";
+                return;
+            }
+
+            //Asking which appointment to cancel
+            int appointmentID = readInt("Please enter the Appointment ID: ");
+
+            //Checking if the selected appointment belongs to this patient/provider
+            auto found = std::find_if(
+                manager.getAppointments().begin(),
+                manager.getAppointments().end(),
+                [appointmentID, patientID, providerID](const Appointment& appointment) {
+                    return isValidAppointment(appointment, appointmentID, patientID, providerID);
+                }
+            );
+
+            while (found == manager.getAppointments().end()) {
+                std::cout << "Invalid Appointment ID. Try again.\n";
+                appointmentID = readInt("Appointment ID: ");
+
+                found = std::find_if(
+                    manager.getAppointments().begin(),
+                    manager.getAppointments().end(),
+                    [appointmentID, patientID, providerID](const Appointment& appointment) {
+                        return isValidAppointment(appointment, appointmentID, patientID, providerID);
+                    }
+                );
+            }
+
+            //Canceling appointment
+            bool success = manager.cancelAppointment(appointmentID);
+
+            if (success) {
+                std::cout << "Appointment successfully cancelled!\n\n";
+            }
+            else {
+                std::cout << "Unable to cancel appointment.\n\n";
+            }    
+        }
+    } else {
+        std::cout << "Error!";
     }
 }
 
@@ -365,13 +517,26 @@ int main() {
                 std::cout << "\nNew provider " << firstName << " " << lastName
                         << " registered with ID: " << id << "\n------------------------\n\n";
             }
-
+        //View Providers
+        } else if (choice == "4") {
+            std::cout << "View Providers not ready yet!\n\n";
+        //Manage Provider Availability
+        } else if (choice == "5") {
+            std::cout << "Manage Provider Availability not ready yet!\n\n";
+        //Schedules appointments
         } else if (choice == "6") {
             scheduleAppointment(manager, waitlist);
+        //View Appointments
+        } else if (choice == "7") {
+            std::cout << "View Appointments not ready yet!\n\n";
+        //View Waitlists
+        } else if (choice == "8") {
+            std::cout << "name \n";
+        //Cancel appointments
+        } else if (choice == "9") {
+            cancelAppointment(manager, waitlist);
         } else if (choice == "0") {
                 break;
-        } else if (choice == "9") {
-            cancelAppointment(manager);
         } else { // additional condition, for reattempting the menu if the user input is invalid
             std::cout << "Invalid selection. Please try again.\n------------------------\n";
         }

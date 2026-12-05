@@ -29,6 +29,7 @@ public:
     // returns -1 if the patient or provider is unknown or the time is not fully available, otherwise returns new id
     int bookAppt(int patientID, int providerID, const DateTime& start, AppointmentType type);
 
+    //Adds an appointment to the waitlist
     int addApptWaitlist(int patientID, int providerID, const DateTime& start, AppointmentType type);
 
     const std::unordered_map<int, Patient>& getPatients() const;
@@ -39,8 +40,11 @@ public:
     // this adds a provide that was loaded from saved data only
     void loadProvider(const Provider& provider);
 
-    // Cancels appointments
+    //Cancels appointments
     bool cancelAppointment(int appointmentID);
+
+    //Cancels waitlisted appointments
+    bool cancelWaitlistedAppointment(int appointmentID);
 
 private:
     std::unordered_map<int, Patient> m_patients;

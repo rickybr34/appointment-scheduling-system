@@ -23,6 +23,7 @@ public:
     int getDurationMinutes() const;
     AppointmentStatus getStatus() const;
     void setStatus(AppointmentStatus status);
+    std::string toStringAppStatus(AppointmentStatus status) const;
 
 private:
     int m_appointmentID;
