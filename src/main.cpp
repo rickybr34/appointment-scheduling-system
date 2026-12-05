@@ -6,6 +6,7 @@
 #include <algorithm>
 #include "AppointmentManager.h"
 #include "DataStorage.h"
+#include "Waitlist.h"
 
 
 // prints a prompt (ex. "First name: "), reads one line of user input and returns it
@@ -40,7 +41,7 @@ void addDemoProviders(AppointmentManager& manager) {
 }
 
 // walks staff through picking a patient, provider, type and time, then books the appointment
-void scheduleAppointment(AppointmentManager& manager) {
+void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
     if (manager.getPatients().empty()) {
         std::cout << "No patients registered yet. Add a patient first.\n\n";
         return;
@@ -102,9 +103,30 @@ void scheduleAppointment(AppointmentManager& manager) {
     }
     DateTime start = times[timeChoice - 1];
 
+    int choice;
+    int requestID;
+
     int appointmentID = manager.bookAppt(patientID, providerID, start, type);
     if (appointmentID == -1) {
         std::cout << "Error: Appointment could not be scheduled. The time is not available.\n\n";
+        
+        std::cout << "Would you like to join the waitlist? (0 = yes, 1 = no): ";
+        choice = readInt("Please enter 0 or 1: ");
+
+        while (choice != 0 && choice != 1) {
+            choice = readInt("Please enter 0 or 1: ");
+        }
+
+        if (choice == 0) {
+            requestID = waitlist.waitlistAddition(providerID, patientID, start, type);
+
+            appointmentID = manager.addApptWaitlist(providerID, patientID, start, type);
+
+            std::cout << "Appointment has been added to the waitlist!\n";
+            std::cout << "Request ID: " << requestID << "\n";
+            std::cout << "Appointment ID: " << appointmentID << "\n\n";
+        }
+        
         return;
     }
     std::cout << "\nAppointment " << appointmentID << " scheduled:\n"
@@ -255,6 +277,7 @@ int main() {
               << "====================================\n" << std::endl;
 
     AppointmentManager manager;
+    Waitlist waitlist;
     addDemoProviders(manager);
 
     // Load previously saved providers when the program starts
@@ -344,7 +367,7 @@ int main() {
             }
 
         } else if (choice == "6") {
-            scheduleAppointment(manager);
+            scheduleAppointment(manager, waitlist);
         } else if (choice == "0") {
                 break;
         } else if (choice == "9") {

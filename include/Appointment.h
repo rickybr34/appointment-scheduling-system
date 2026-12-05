@@ -6,7 +6,7 @@
 
 // Each type has a fixed length that is a multiple of SLOT_MINUTES
 enum class AppointmentType { FollowUp, Checkup, NewPatient };
-enum class AppointmentStatus {Scheduled, Cancelled};
+enum class AppointmentStatus {Scheduled, Cancelled, Waitlisted, Completed};
 
 int getDurationMinutes(AppointmentType type);
 std::string toString(AppointmentType type);

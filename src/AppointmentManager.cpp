@@ -66,6 +66,26 @@ int AppointmentManager::bookAppt(int patientID, int providerID, const DateTime& 
     return id;
 }
 
+int AppointmentManager::addApptWaitlist(int patientID, int providerID, const DateTime& start, AppointmentType type) {
+    if (m_patients.find(patientID) == m_patients.end()) {
+        return -1;
+    }
+    auto provider = m_providers.find(providerID);
+    if (provider == m_providers.end()) {
+        return -1;
+    }
+
+    int id = m_nextAppointmentId++;
+
+    Appointment appointment(id, patientID, providerID, start, type);
+
+    appointment.setStatus(AppointmentStatus::Waitlisted);
+
+    m_appointments.push_back(appointment);
+
+    return id;
+}
+
 const std::unordered_map<int, Patient>& AppointmentManager::getPatients() const {
     return m_patients;
 }
@@ -100,7 +120,7 @@ bool AppointmentManager::cancelAppointment(int appointmentID) {
     for (Appointment& appointment : m_appointments) {
         if (appointment.getAppointmentID() == appointmentID) {
             //Checking if appointment had been cancelled already
-            if (appointment.getStatus() == AppointmentStatus::Cancelled) {
+            if (appointment.getStatus() != AppointmentStatus::Scheduled) {
                 return false;
             }
 
