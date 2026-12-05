@@ -139,11 +139,15 @@ int main() {
               << "====================================\n" << std::endl;
 
     AppointmentManager manager;
-    addDemoProviders(manager);
+
 
     // Load previously saved providers when the program starts
     DataStorage::loadProviders(manager);
 
+    if (manager.getProviders().empty()) {
+        addDemoProviders(manager);
+    }
+    
     
     // Demo menu to add patients or exit
     while (true){
