@@ -12,7 +12,7 @@ Provider::Provider(const std::string& firstName, const std::string& lastName,
     : Provider(nextProviderID++, firstName, lastName, Contact("", "", ""), specialty) {}
 
 const std::string& Provider::getSpecialty() const {
-    return getSpecialty();
+    return m_speciality;
 }
 
 int Provider::getProviderID() const {
