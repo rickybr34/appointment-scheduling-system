@@ -29,6 +29,8 @@ public:
     // returns -1 if the patient or provider is unknown or the time is not fully available, otherwise returns new id
     int bookAppt(int patientID, int providerID, const DateTime& start, AppointmentType type);
 
+    int addApptWaitlist(int patientID, int providerID, const DateTime& start, AppointmentType type);
+
     const std::unordered_map<int, Patient>& getPatients() const;
     std::vector<int> getPatientIDsInOrder() const;
     const std::unordered_map<int, Provider>& getProviders() const;
