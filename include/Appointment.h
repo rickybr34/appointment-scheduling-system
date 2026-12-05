@@ -6,6 +6,7 @@
 
 // Each type has a fixed length that is a multiple of SLOT_MINUTES
 enum class AppointmentType { FollowUp, Checkup, NewPatient };
+enum class AppointmentStatus {Scheduled, Cancelled};
 
 int getDurationMinutes(AppointmentType type);
 std::string toString(AppointmentType type);
@@ -20,7 +21,8 @@ public:
     const DateTime& getDateTime() const;
     AppointmentType getType() const;
     int getDurationMinutes() const;
-    const std::string& getStatus() const;
+    AppointmentStatus getStatus() const;
+    void setStatus(AppointmentStatus status);
 
 private:
     int m_appointmentID;
@@ -28,7 +30,7 @@ private:
     int m_providerID;
     DateTime m_dateTime;
     AppointmentType m_type;
-    std::string m_status = "Scheduled";
+    AppointmentStatus m_status = AppointmentStatus::Scheduled;
 };
 
 #endif

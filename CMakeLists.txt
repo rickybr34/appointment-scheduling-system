@@ -78,6 +78,7 @@ if(BUILD_TESTING)
         tests/test_waitlist.cpp
         tests/test_add_patient.cpp
         tests/test_schedule_appointment.cpp
+        tests/test_cancel_appointment.cpp
         src/Appointment.cpp
         src/AppointmentManager.cpp
         src/Contact.cpp

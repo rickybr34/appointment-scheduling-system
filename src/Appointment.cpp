@@ -40,6 +40,9 @@ AppointmentType Appointment::getType() const {
 int Appointment::getDurationMinutes() const {
     return ::getDurationMinutes(m_type);
 }
-const std::string& Appointment::getStatus() const {
+AppointmentStatus Appointment::getStatus() const {
     return m_status;
+}
+void Appointment::setStatus(AppointmentStatus status) {
+    m_status = status;
 }

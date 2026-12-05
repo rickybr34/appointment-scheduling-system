@@ -94,3 +94,38 @@ void AppointmentManager::loadProvider(const Provider& provider) {
         m_nextProviderId = provider.getProviderID() + 1;
     }
 }
+
+bool AppointmentManager::cancelAppointment(int appointmentID) {
+    //Searching for if appointment exists
+    for (Appointment& appointment : m_appointments) {
+        if (appointment.getAppointmentID() == appointmentID) {
+            //Checking if appointment had been cancelled already
+            if (appointment.getStatus() == AppointmentStatus::Cancelled) {
+                return false;
+            }
+
+            //Searches for provider assgined to the appointment
+            auto provider = m_providers.find(appointment.getProviderID());
+
+            if (provider == m_providers.end()) {
+                //No match found
+                return false;
+            }
+
+            //Freeing the appointment's time slots
+            if (!provider->second.freeSlots(appointment.getDateTime(), 
+                    appointment.getDurationMinutes())) {
+                return false;
+            }
+
+            //Updating the appointment status
+            appointment.setStatus(AppointmentStatus::Cancelled);
+
+            //Canceling was successful
+            return true;
+        }
+    }
+
+    //AppointmentID not found
+    return false;
+}
