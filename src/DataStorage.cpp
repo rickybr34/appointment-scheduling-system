@@ -16,11 +16,10 @@ void DataStorage::saveProviders(const AppointmentManager& manager) {
     file << "providerID,firstName,lastName\n";
 
     for (const Provider& provider : manager.getProviders()) {
-        file << provider.getProviderID() << ","
-             << provider.getFirstName() << ","
-             << provider.getLastName() << "\n";
-    }
-
+    file << provider.getProviderID() << ","
+         << provider.getFirstName() << ","
+         << provider.getLastName() << "\n";
+}
     file.close();
 }
 
