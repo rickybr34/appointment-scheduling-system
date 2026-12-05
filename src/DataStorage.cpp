@@ -61,9 +61,7 @@ void DataStorage::loadProviders(AppointmentManager& manager) {
 }
 catch (const std::exception&) {
     // Skip rows with invalid provider IDs
-}
+            }
         }
-    }
-
     file.close();
 }
