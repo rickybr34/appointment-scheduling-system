@@ -29,11 +29,27 @@ public:
     int bookAppt(int patientID, int providerID, const DateTime& start, AppointmentType type);
 
     const std::unordered_map<int, Patient>& getPatients() const;
+
     std::vector<int> getPatientIDsInOrder() const;
+
     // patients whose first, last, or full name starts with query (ignores case and outer whitespace), sorted by ID
     // a blank query matches no one
     std::vector<const Patient*> searchPatientsByName(const std::string& query) const;
+
+    // patients whose phone equals query (XXX-XXX-XXXX, outer whitespace ignored), sorted by ID
+    // returns nothing if query is not a valid phone number
+    std::vector<const Patient*> searchPatientsByPhone(const std::string& query) const;
+
     const std::unordered_map<int, Provider>& getProviders() const;
+
+    std::vector<int> getProviderIDsInOrder() const;
+
+    // same rules as searchPatientsByName, applied to providers
+    std::vector<const Provider*> searchProvidersByName(const std::string& query) const;
+
+    // same rules as searchPatientsByPhone, applied to providers
+    std::vector<const Provider*> searchProvidersByPhone(const std::string& query) const;
+    
     const std::vector<Appointment>& getAppointments() const;
 
     // this adds a provide that was loaded from saved data only

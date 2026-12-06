@@ -4,9 +4,22 @@
 
 // lowercases a copy of text so name comparisons ignore case
 static std::string toLower(std::string text) {
-    std::transform(text.begin(), text.end(), text.begin(),
-                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    for (char& c : text) {
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
     return text;
+}
+
+// true if text begins with prefix
+static bool startsWith(const std::string& text, const std::string& prefix) {
+    return text.substr(0, prefix.size()) == prefix;
+}
+
+// true if the persons first, last, or full name starts with normalizedQuery (already lowercase)
+static bool nameStartsWith(const Person& person, const std::string& normalizedQuery) {
+    // checking the full name also covers the first name, since the full name begins with it
+    return startsWith(toLower(person.getFullName()), normalizedQuery) ||
+           startsWith(toLower(person.getLastName()), normalizedQuery);
 }
 
 // removes any whitespace from user input before or after their first and last name
@@ -106,16 +119,28 @@ std::vector<int> AppointmentManager::getPatientIDsInOrder() const {
 std::vector<const Patient*> AppointmentManager::searchPatientsByName(const std::string& query) const {
     std::vector<const Patient*> matches;
     const std::string normalizedQuery = toLower(trimWhitespace(query));
-    // an empty string starts every name, so stop here
     if (normalizedQuery.empty()) {
         return matches;
     }
     for (int id : getPatientIDsInOrder()) {
         const Patient& patient = m_patients.at(id);
-        // a first name match is also a full name match, since the full name begins with it
-        // rfind(normalizedQuery, 0) == 0 means "starts with normalizedQuery"
-        if (toLower(patient.getFullName()).rfind(normalizedQuery, 0) == 0 ||
-            toLower(patient.getLastName()).rfind(normalizedQuery, 0) == 0) {
+        if (nameStartsWith(patient, normalizedQuery)) {
+            matches.push_back(&patient);
+        }
+    }
+    return matches;
+}
+
+std::vector<const Patient*> AppointmentManager::searchPatientsByPhone(const std::string& query) const {
+    std::vector<const Patient*> matches;
+    const std::string phone = trimWhitespace(query);
+    // the query must use the same XXX-XXX-XXXX format as stored phone numbers
+    if (!Contact::isPhoneValid(phone)) {
+        return matches;
+    }
+    for (int id : getPatientIDsInOrder()) {
+        const Patient& patient = m_patients.at(id);
+        if (patient.getContact().getPhoneNum() == phone) {
             matches.push_back(&patient);
         }
     }
@@ -125,6 +150,49 @@ std::vector<const Patient*> AppointmentManager::searchPatientsByName(const std::
 const std::unordered_map<int, Provider>& AppointmentManager::getProviders() const {
     return m_providers;
 }
+
+// returns a new sorted list of provider IDs in ascending order
+std::vector<int> AppointmentManager::getProviderIDsInOrder() const {
+    std::vector<int> ids;
+    // provider is [id, Provider]
+    for (const auto& provider : m_providers) {
+        ids.push_back(provider.first);
+    }
+    std::sort(ids.begin(), ids.end());
+    return ids;
+}
+
+std::vector<const Provider*> AppointmentManager::searchProvidersByName(const std::string& query) const {
+    std::vector<const Provider*> matches;
+    const std::string normalizedQuery = toLower(trimWhitespace(query));
+    if (normalizedQuery.empty()) {
+        return matches;
+    }
+    for (int id : getProviderIDsInOrder()) {
+        const Provider& provider = m_providers.at(id);
+        if (nameStartsWith(provider, normalizedQuery)) {
+            matches.push_back(&provider);
+        }
+    }
+    return matches;
+}
+
+std::vector<const Provider*> AppointmentManager::searchProvidersByPhone(const std::string& query) const {
+    std::vector<const Provider*> matches;
+    const std::string phone = trimWhitespace(query);
+    // the query must use the same XXX-XXX-XXXX format as stored phones
+    if (!Contact::isPhoneValid(phone)) {
+        return matches;
+    }
+    for (int id : getProviderIDsInOrder()) {
+        const Provider& provider = m_providers.at(id);
+        if (provider.getContact().getPhoneNum() == phone) {
+            matches.push_back(&provider);
+        }
+    }
+    return matches;
+}
+
 const std::vector<Appointment>& AppointmentManager::getAppointments() const {
     return m_appointments;
 }
