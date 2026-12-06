@@ -1,28 +1,45 @@
 #include "AppointmentManager.h"
 #include <algorithm>
 
+// removes any whitespace from user input before or after their first and last name
+// middle spaces are kept for example, someone with 2 first names like "Sara Rose"
+std::string AppointmentManager::trimWhitespace(const std::string& text) {
+    const std::string whitespace = " \t\n\r\f\v";
+    const std::size_t start = text.find_first_not_of(whitespace);
+    if (start == std::string::npos) {
+        return "";  // empty or all whitespace
+    }
+    const std::size_t end = text.find_last_not_of(whitespace);
+    return text.substr(start, end - start + 1);
+}
+
 int AppointmentManager::addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact) {
     // input validation before assigning new id
-    if (firstName.empty() || lastName.empty()) {
+    const std::string first = trimWhitespace(firstName);
+    const std::string last = trimWhitespace(lastName);
+    if (first.empty() || last.empty()) {
         return -1;
     }
     if (!Contact::isPhoneValid(contact.getPhoneNum())){
         return -1;
     }
     int id = m_nextPatientId++;
-    m_patients.insert({id, Patient(id, firstName, lastName, contact)});
+    m_patients.insert({id, Patient(id, first, last, contact)});
     return id;
 
 }
 
 int AppointmentManager::addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact,
                                     const std::string& speciality) {
-    if (firstName.empty() || lastName.empty() || speciality.empty() ||
+    const std::string first = trimWhitespace(firstName);
+    const std::string last = trimWhitespace(lastName);
+    const std::string trimmedSpeciality = trimWhitespace(speciality);
+    if (first.empty() || last.empty() || trimmedSpeciality.empty() ||
         !Contact::isPhoneValid(contact.getPhoneNum())) {
         return -1;
     }
     int id = m_nextProviderId++;
-    m_providers.insert({id, Provider(id, firstName, lastName, contact, speciality)});
+    m_providers.insert({id, Provider(id, first, last, contact, trimmedSpeciality)});
     return id;
 }
 

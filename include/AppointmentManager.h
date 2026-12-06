@@ -11,10 +11,10 @@
 class AppointmentManager {
 public:
     // Registers a new patient and assigns them a unique numerical id
-    // returns -1 if a name is empty or phone is not valid, otherwise returns new id
+    // returns -1 if a name is blank or phone is not valid, otherwise returns new id
     int addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
-    // Registers a new provider; returns -1 if a name or speciality is empty or the phone is invalid, otherwise returns new id
+    // Registers a new provider; returns -1 if a name or speciality is blank or the phone is invalid, otherwise returns new id
     int addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact,
                     const std::string& speciality);
 
@@ -36,6 +36,9 @@ public:
 
     // this adds a provide that was loaded from saved data only
     void loadProvider(const Provider& provider);
+
+    // returns a copy of text without leading and trailing whitespace
+    static std::string trimWhitespace(const std::string& text);
 
 private:
     std::unordered_map<int, Patient> m_patients;

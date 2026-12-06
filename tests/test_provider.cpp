@@ -32,3 +32,24 @@ TEST(ProviderTest, RejectsInvalidPhoneWithoutRegisteringProvider) {
     EXPECT_EQ(manager.addProvider("Tien", "Le", Contact("", "", ""), "Primary Care"), -1);
     EXPECT_TRUE(manager.getProviders().empty());
 }
+
+TEST(ProviderTest, RejectsBlankNameOrSpeciality) {
+    AppointmentManager manager;
+    const Contact contact("617-555-0101", "", "");
+
+    EXPECT_EQ(manager.addProvider("   ", "Lee", contact, "Primary Care"), -1);
+    EXPECT_EQ(manager.addProvider("Dana", "   ", contact, "Primary Care"), -1);
+    EXPECT_EQ(manager.addProvider("Dana", "Lee", contact, "   "), -1);
+    EXPECT_TRUE(manager.getProviders().empty());
+}
+
+TEST(ProviderTest, TrimsNameAndSpeciality) {
+    AppointmentManager manager;
+    const Contact contact("617-555-0101", "", "");
+
+    const int id = manager.addProvider(" Dana ", " Lee ", contact, " Family Medicine ");
+
+    ASSERT_GT(id, 0);
+    EXPECT_EQ(manager.getProviders().at(id).getFullName(), "Dana Lee");
+    EXPECT_EQ(manager.getProviders().at(id).getSpecialty(), "Family Medicine");
+}

@@ -169,20 +169,20 @@ int main() {
         std::string choice = readLine("~Pick your selection: ");
 
         if (choice == "1") {
-            std::string firstName = readLine("\n------------------------\n~First name: ");
+            std::string firstName = AppointmentManager::trimWhitespace(readLine("\n------------------------\n~First name: "));
             while (firstName.empty()) {
                 std::cout << "~First name is required. Try again.\n";
-                firstName = readLine("~First name: ");
+                firstName = AppointmentManager::trimWhitespace(readLine("~First name: "));
             }
-            std::string lastName = readLine("~Last name: ");
+            std::string lastName = AppointmentManager::trimWhitespace(readLine("~Last name: "));
             while (lastName.empty()) {
                 std::cout << "~Last name is required. Try again.\n";
-                lastName = readLine("Last name: ");
+                lastName = AppointmentManager::trimWhitespace(readLine("~Last name: "));
             }
-            std::string phone = readLine("~Phone: ");
+            std::string phone = AppointmentManager::trimWhitespace(readLine("~Phone: "));
             while (!Contact::isPhoneValid(phone)) {
                 std::cout << "~Phone must have 10 digits. Enter in the format XXX-XXX-XXXX. Try again.\n";
-                phone = readLine("~Phone: ");
+                phone = AppointmentManager::trimWhitespace(readLine("~Phone: "));
             }
             std::string email = readLine("~Email: ");
             std::string address = readLine("~Address: " );
@@ -199,22 +199,22 @@ int main() {
 
         // Setup for provider
         } else if (choice == "3") {
-            std::string firstName = readLine("\n------------------------\n~First name: ");
+            std::string firstName = AppointmentManager::trimWhitespace(readLine("\n------------------------\n~First name: "));
             while (firstName.empty()) {
                 std::cout << "~First name is required. Try again.\n";
-                firstName = readLine("~First name: ");
+                firstName = AppointmentManager::trimWhitespace(readLine("~First name: "));
             }
 
-            std::string lastName = readLine("~Last name: ");
+            std::string lastName = AppointmentManager::trimWhitespace(readLine("~Last name: "));
             while (lastName.empty()) {
                 std::cout << "~Last name is required. Try again.\n";
-                lastName = readLine("~Last name: ");
+                lastName = AppointmentManager::trimWhitespace(readLine("~Last name: "));
             }
 
-            std::string phone = readLine("~Phone: ");
+            std::string phone = AppointmentManager::trimWhitespace(readLine("~Phone: "));
             while (!Contact::isPhoneValid(phone)) {
                 std::cout << "~Phone must have 10 digits. Try again.\n";
-                phone = readLine("~Phone: ");
+                phone = AppointmentManager::trimWhitespace(readLine("~Phone: "));
             }
 
             int id = manager.addProvider(firstName, lastName, Contact(phone, "", ""), "Primary Care");
