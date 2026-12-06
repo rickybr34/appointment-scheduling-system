@@ -1,12 +1,13 @@
 #include <Waitlist.h>
 
 int Waitlist::waitlistAddition(int providerID, int patientID,
-                                DateTime requestedTime, AppointmentType type) {
+                                int appointmentID, DateTime requestedTime, AppointmentType type) {
     WaitListEntry entry;
 
     entry.patientID = patientID;
     entry.providerID = providerID;
     entry.requestedTime = requestedTime;
+    entry.appointmentID = appointmentID;
     entry.requestID = m_nextRequestID++;
 
     m_waitlist[entry.requestedTime].push_back(entry);

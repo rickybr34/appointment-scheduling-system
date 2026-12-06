@@ -11,6 +11,7 @@ struct WaitListEntry {
     int patientID;
     int providerID;
     int requestID;
+    int appointmentID;
     DateTime requestedTime;
     AppointmentType type;
 };
@@ -24,7 +25,7 @@ class Waitlist {
     public:
         //Adds a patient appointment to the waitlist
         int waitlistAddition(int providerID, int patientID, 
-                                DateTime requestedTime, AppointmentType type);
+                                int appointmentID, DateTime requestedTime, AppointmentType type);
 
         //Removes an waitlisted appointment by it's ID
         bool removeRequest(int requestID);

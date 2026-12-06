@@ -18,19 +18,23 @@ TEST_F(WaitlistTest, InitiallyEmpty) {
 //Testing adding a request
 TEST_F(WaitlistTest, AddRequest) {
     int requestID = waitlist.waitlistAddition(
-        201, 101, at(14, 0), AppointmentType::FollowUp
+        201, 101, 123, at(14, 0), AppointmentType::FollowUp
     );
 
     EXPECT_GT(requestID, 0);
     EXPECT_FALSE(waitlist.isEmpty());
     EXPECT_EQ(waitlist.getRequests().size(), 1u);
+
+    std::vector<WaitListEntry> requests = waitlist.getRequests();
+
+    EXPECT_EQ(requests[0].appointmentID, 123);
 }
 
 //Testing that multiple requests can be added
 TEST_F(WaitlistTest, MultipleRequestsAdded) {
-    waitlist.waitlistAddition(201, 101, at(14, 0), AppointmentType::FollowUp);
-    waitlist.waitlistAddition(201, 102, at(14, 0), AppointmentType::Checkup);
-    waitlist.waitlistAddition(202, 103, at(13, 30), AppointmentType::NewPatient);
+    waitlist.waitlistAddition(201, 101, 123, at(14, 0), AppointmentType::FollowUp);
+    waitlist.waitlistAddition(201, 102, 456, at(14, 0), AppointmentType::Checkup);
+    waitlist.waitlistAddition(202, 103, 789, at(13, 30), AppointmentType::NewPatient);
 
     EXPECT_EQ(waitlist.getRequests().size(), 3u);
 }
@@ -38,11 +42,11 @@ TEST_F(WaitlistTest, MultipleRequestsAdded) {
 //Testing that request IDs are unique
 TEST_F(WaitlistTest, UniqueRequestIDs) {
     int request1 = waitlist.waitlistAddition(
-        201, 101, at(14, 0), AppointmentType::FollowUp
+        201, 101, 123, at(14, 0), AppointmentType::FollowUp
     );
 
     int request2 = waitlist.waitlistAddition(
-        201, 102, at(14, 0), AppointmentType::Checkup
+        201, 102, 456, at(14, 0), AppointmentType::Checkup
     );
 
     EXPECT_NE(request1, request2);
@@ -51,11 +55,11 @@ TEST_F(WaitlistTest, UniqueRequestIDs) {
 //Testing that requests are returned in chronological order
 TEST_F(WaitlistTest, RequestsReturnedInChronologicalOrder) {
     int laterRequest = waitlist.waitlistAddition(
-        201, 101, at(14, 0), AppointmentType::FollowUp
+        201, 101, 123, at(14, 0), AppointmentType::FollowUp
     );
 
     int earlierRequest = waitlist.waitlistAddition(
-        201, 102, at(13, 30), AppointmentType::Checkup
+        201, 102, 456, at(13, 30), AppointmentType::Checkup
     );
 
     std::vector<WaitListEntry> requests = waitlist.getRequests();
@@ -68,7 +72,7 @@ TEST_F(WaitlistTest, RequestsReturnedInChronologicalOrder) {
 //Testing removing an existing request
 TEST_F(WaitlistTest, RemoveRequest) {
     int requestID = waitlist.waitlistAddition(
-        201, 101, at(14, 0), AppointmentType::FollowUp
+        201, 101, 123, at(14, 0), AppointmentType::FollowUp
     );
 
     EXPECT_TRUE(waitlist.removeRequest(requestID));
@@ -83,7 +87,7 @@ TEST_F(WaitlistTest, RemoveUnknownRequest) {
 //Testing removing the same request twice
 TEST_F(WaitlistTest, CannotRemoveRequestTwice) {
     int requestID = waitlist.waitlistAddition(
-        201, 101, at(14, 0), AppointmentType::FollowUp
+        201, 101, 123, at(14, 0), AppointmentType::FollowUp
     );
 
     EXPECT_TRUE(waitlist.removeRequest(requestID));

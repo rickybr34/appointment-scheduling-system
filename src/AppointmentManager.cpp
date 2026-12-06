@@ -1,4 +1,5 @@
 #include "AppointmentManager.h"
+#include "Waitlist.h"
 #include <algorithm>
 
 int AppointmentManager::addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact) {
@@ -133,6 +134,27 @@ bool AppointmentManager::cancelAppointment(int appointmentID) {
             //Freeing the appointment's time slots
             if (!provider->second.freeSlots(appointment.getDateTime(), 
                     appointment.getDurationMinutes())) {
+                return false;
+            }
+
+            //Updating the appointment status
+            appointment.setStatus(AppointmentStatus::Cancelled);
+
+            //Canceling was successful
+            return true;
+        }
+    }
+
+    //AppointmentID not found
+    return false;
+}
+
+bool AppointmentManager::cancelWaitlistedAppointment(int appointmentID) {
+    //Searching for if appointment exists
+    for (Appointment& appointment : m_appointments) {
+        if (appointment.getAppointmentID() == appointmentID) {
+            //Checking if appointment had been cancelled already
+            if (appointment.getStatus() != AppointmentStatus::Waitlisted) {
                 return false;
             }
 
