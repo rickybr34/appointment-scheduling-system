@@ -15,15 +15,159 @@ std::string readLine(const std::string& prompt) {
     return line;
 }
 
+// returns text as a whole number, or -1 if it is not a number
+int parseInt(const std::string& text) {
+    try {
+        std::size_t charactersRead = 0; 
+        int value = std::stoi(text, &charactersRead);
+        if (charactersRead != text.size()) {
+            return -1;
+        }
+        return value;
+    } catch (const std::exception&) {
+        return -1;  // not a usable number
+    }
+}
+
 // reads a whole number from the user; returns -1 if the input is not a number
 int readInt(const std::string& prompt) {
-    std::string line = readLine(prompt);
-    try {
-        size_t used = 0;
-        int value = std::stoi(line, &used);
-        return used == line.size() ? value : -1;
-    } catch (const std::exception&) {
-        return -1;
+    return parseInt(readLine(prompt));
+}
+
+// lowest option number accepted by readUserSelection
+const int LOWEST_SELECTION = 1;
+
+// asks until the user enters a number from LOWEST_SELECTION to maxSelection
+int readUserSelection(const std::string& prompt, int maxSelection) {
+    int numPicked = readInt(prompt);
+    while (numPicked < LOWEST_SELECTION || numPicked > maxSelection) {
+        std::cout << "Invalid selection. Try again.\n";
+        numPicked = readInt(prompt);
+    }
+    return numPicked;
+}
+
+// returns the word for a search method: 1 = name, 2 = phone, 3 = ID
+std::string getSearchMethodName(int searchMethod) {
+    if (searchMethod == 1) {
+        return "name";
+    }
+    if (searchMethod == 2) {
+        return "phone";
+    }
+    return "ID";
+}   
+
+// prints one search result in format ID | full name | phone
+void printPerson(int personID, const Person& person) {
+    std::cout << "  ID: " << personID
+              << " | " << person.getFullName()
+              << " | " << person.getContact().getPhoneNum() << "\n";
+}
+
+// prints the patients matching query; returns false if there are none
+bool showPatientMatches(const AppointmentManager& manager, int searchMethod, const std::string& query) {
+    std::vector<const Patient*> matches;
+    if (searchMethod == 1) {
+        matches = manager.searchPatientsByName(query);
+    } else if (searchMethod == 2) {
+        matches = manager.searchPatientsByPhone(query);
+    } else {
+        const int patientID = parseInt(AppointmentManager::trimWhitespace(query));
+        const Patient* foundPatient = manager.findPatientById(patientID);
+        if (foundPatient != nullptr) {
+            matches.push_back(foundPatient);
+        }
+    }
+
+    for (const Patient* patient : matches) {
+        printPerson(patient->getPatientID(), *patient);
+    }
+    return !matches.empty();
+}
+
+// prints the providers matching query; returns false if there are none
+bool showProviderMatches(const AppointmentManager& manager, int searchMethod, const std::string& query) {
+    std::vector<const Provider*> matches;
+    if (searchMethod == 1) {
+        matches = manager.searchProvidersByName(query);
+    } else if (searchMethod == 2) {
+        matches = manager.searchProvidersByPhone(query);
+    } else {
+        const int providerID = parseInt(AppointmentManager::trimWhitespace(query));
+        const Provider* foundProvider = manager.findProviderById(providerID);
+        if (foundProvider != nullptr) {
+            matches.push_back(foundProvider);
+        }
+    }
+
+    for (const Provider* provider : matches) {
+        printPerson(provider->getProviderID(), *provider);
+    }
+    return !matches.empty();
+}
+
+// asks what to search for, shows the matches and offers other options if there are none
+void searchMenu(const AppointmentManager& manager) {
+    const int personType = readUserSelection("\nSearch for:\n1. Patient\n2. Provider\n~Pick: ", 2);
+    int searchMethod = readUserSelection("\nSearch by:\n1. Name\n2. Phone\n3. ID\n~Pick: ", 3);
+
+    while (true) {
+        std::string prompt;
+        if (searchMethod == 1) {
+            prompt = "~Enter name: ";
+        } else if (searchMethod == 2) {
+            prompt = "~Enter phone (XXX-XXX-XXXX): ";
+        } else {
+            prompt = "~Enter ID: ";
+        }
+        const std::string query = readLine(prompt);
+
+        bool foundMatches = false;
+        if (personType == 1) {
+            foundMatches = showPatientMatches(manager, searchMethod, query);
+        } else {
+            foundMatches = showProviderMatches(manager, searchMethod, query);
+        }
+        if (foundMatches) {
+            std::cout << "\n";
+            return;
+        }
+
+        // the two methods not just used
+        int firstAlternativeMethod = 1;
+        int secondAlternativeMethod = 2;
+        if (searchMethod == 1) {
+            firstAlternativeMethod = 2;   // name was used, so offer phone and ID
+            secondAlternativeMethod = 3;
+        } else if (searchMethod == 2) {
+            firstAlternativeMethod = 1;   // phone was used, so offer name and ID
+            secondAlternativeMethod = 3;
+        } else {
+            firstAlternativeMethod = 1;   // ID was used, so offer name and phone
+            secondAlternativeMethod = 2;
+        }
+
+        std::string people = "providers";
+        if (personType == 1) {
+            people = "patients";
+        }
+        std::cout << "\nNo " << people << " found for \"" << query << "\".\n"
+                  << "1. Try again\n"
+                  << "2. Search by " << getSearchMethodName(firstAlternativeMethod) << "\n"
+                  << "3. Search by " << getSearchMethodName(secondAlternativeMethod) << "\n"
+                  << "4. Back to main menu\n";
+        const int notFoundSelection = readUserSelection("~Pick: ", 4);
+
+        if (notFoundSelection == 4) {
+            return;
+        }
+        if (notFoundSelection == 2) {
+            searchMethod = firstAlternativeMethod;
+        } else if (notFoundSelection == 3) {
+            searchMethod = secondAlternativeMethod;
+        }
+        // 1 keeps the same method, and the loop asks again
     }
 }
 
@@ -162,7 +306,8 @@ int main() {
 
                 << "6. Schedule Appointment\n"
                 << "7. View Appointments\n"
-                << "8. View Waitlists\n\n"
+                << "8. View Waitlists\n"
+                << "9. Search\n\n"
 
                 << "0. Exit\n\n"
                 << "====================================" << std::endl;
@@ -233,6 +378,8 @@ int main() {
 
         } else if (choice == "6") {
             scheduleAppointment(manager);
+        } else if (choice == "9") {
+            searchMenu(manager);
         } else if (choice == "0") {
                 break;
         } else { // additional condition, for reattempting the menu if the user input is invalid
