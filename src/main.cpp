@@ -582,7 +582,8 @@ int main() {
                 << "6. Schedule Appointment\n"
                 << "7. View Appointments\n"
                 << "8. View Waitlists\n"
-                << "9. Cancel Appointments\n\n"
+                << "9. Search\n"
+                << "10. Cancel Appointments\n\n"
 
                 << "0. Exit\n\n"
                 << "====================================" << std::endl;
@@ -665,8 +666,11 @@ int main() {
         //View Waitlists
         } else if (choice == "8") {
             viewWaitlist(waitlist);
-        //Cancel appointments
+        //Search
         } else if (choice == "9") {
+            std::cout << "merge with main\n";
+        //Cancels appointments
+        } else if (choice == "10") {
             cancelAppointment(manager, waitlist);
         } else if (choice == "0") {
                 break;
