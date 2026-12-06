@@ -13,8 +13,7 @@ class CancelAppointmentTest : public::testing::Test {
 
         providerID = manager.addProvider(
             "Dana", "Lee",
-            Contact("617-555-0101", "1 Clinic Way", "dlee@clinic.com"),
-            "Family Medicine"
+            Contact("617-555-0101", "1 Clinic Way", "dlee@clinic.com")
         );
 
         manager.addAvailability(providerID, at(9, 0), at(12, 0));

@@ -7,7 +7,7 @@ class ScheduleAppointmentTest : public ::testing::Test {
 protected:
     void SetUp() override {
         patientID = manager.addPatient("John", "Smith", Contact("123-456-7891", "100 Main st", "jsmith@umb.com"));
-        providerID = manager.addProvider("Dana", "Lee", Contact("617-555-0101", "1 Clinic Way", "dlee@clinic.com"), "Family Medicine");
+        providerID = manager.addProvider("Dana", "Lee", Contact("617-555-0101", "1 Clinic Way", "dlee@clinic.com"));
         manager.addAvailability(providerID, at(9, 0), at(12, 0));
     }
 
