@@ -54,8 +54,7 @@ void DataStorage::loadProviders(AppointmentManager& manager) {
         providerID,
         firstName,
         lastName,
-        Contact("", "", ""),
-        "Primary Care"
+        Contact("", "", "")
     );
     manager.loadProvider(provider);
 }
