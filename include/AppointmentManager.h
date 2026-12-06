@@ -30,6 +30,9 @@ public:
 
     const std::unordered_map<int, Patient>& getPatients() const;
     std::vector<int> getPatientIDsInOrder() const;
+    // patients whose first, last, or full name starts with query (ignores case and outer whitespace), sorted by ID
+    // a blank query matches no one
+    std::vector<const Patient*> searchPatientsByName(const std::string& query) const;
     const std::unordered_map<int, Provider>& getProviders() const;
     const std::vector<Appointment>& getAppointments() const;
 

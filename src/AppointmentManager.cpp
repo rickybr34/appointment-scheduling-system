@@ -1,5 +1,13 @@
 #include "AppointmentManager.h"
 #include <algorithm>
+#include <cctype>
+
+// lowercases a copy of text so name comparisons ignore case
+static std::string toLower(std::string text) {
+    std::transform(text.begin(), text.end(), text.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return text;
+}
 
 // removes any whitespace from user input before or after their first and last name
 // middle spaces are kept for example, someone with 2 first names like "Sara Rose"
@@ -95,6 +103,25 @@ std::vector<int> AppointmentManager::getPatientIDsInOrder() const {
     return ids;
 
 }
+std::vector<const Patient*> AppointmentManager::searchPatientsByName(const std::string& query) const {
+    std::vector<const Patient*> matches;
+    const std::string normalizedQuery = toLower(trimWhitespace(query));
+    // an empty string starts every name, so stop here
+    if (normalizedQuery.empty()) {
+        return matches;
+    }
+    for (int id : getPatientIDsInOrder()) {
+        const Patient& patient = m_patients.at(id);
+        // a first name match is also a full name match, since the full name begins with it
+        // rfind(normalizedQuery, 0) == 0 means "starts with normalizedQuery"
+        if (toLower(patient.getFullName()).rfind(normalizedQuery, 0) == 0 ||
+            toLower(patient.getLastName()).rfind(normalizedQuery, 0) == 0) {
+            matches.push_back(&patient);
+        }
+    }
+    return matches;
+}
+
 const std::unordered_map<int, Provider>& AppointmentManager::getProviders() const {
     return m_providers;
 }
