@@ -58,6 +58,22 @@ std::string getSearchMethodName(int searchMethod) {
     return "ID";
 }   
 
+// returns a message explaining why query can't be searched if they enter invalid input or "" if its valid and can be searched
+std::string getSearchInputError(int searchMethod, const std::string& query) {
+    const std::string trimmedQuery = AppointmentManager::trimWhitespace(query);
+    if (trimmedQuery.empty()) {
+        return "Please enter something to search for.";
+    }
+    if (searchMethod == 2 && !Contact::isPhoneValid(trimmedQuery)) {
+        return "Phone must be in the format XXX-XXX-XXXX.";
+    }
+    // IDs start at 1, and parseInt returns -1 for anything that isn't a number
+    if (searchMethod == 3 && parseInt(trimmedQuery) < 1) {
+        return "ID must be a positive whole number.";
+    }
+    return "";
+}
+
 // line printed before and after the search screens
 const std::string SEARCH_DIVIDER = "------------------------";
 
@@ -132,6 +148,13 @@ void searchMenu(const AppointmentManager& manager) {
             prompt = "\n~Enter ID: ";
         }
         const std::string query = readLine(prompt);
+
+        // explain bad input and ask again, instead of saying no one was found
+        const std::string inputError = getSearchInputError(searchMethod, query);
+        if (!inputError.empty()) {
+            std::cout << inputError << "\n";
+            continue;
+        }
 
         bool foundMatches = false;
         if (personType == 1) {

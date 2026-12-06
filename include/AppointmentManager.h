@@ -12,9 +12,11 @@ class AppointmentManager {
 public:
     // Registers a new patient and assigns them a unique numerical id
     // returns -1 if a name is blank or phone is not valid, otherwise returns new id
+    // outer whitespace is removed from the names and phone before they are checked and stored
     int addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
     // Registers a new provider; returns -1 if a name is blank or the phone is invalid, otherwise returns new id
+    // outer whitespace is removed from the names and phone before they are checked and stored
     int addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
     // Adds a slot every SLOT_MINUTES from start up to (not including) end, on the same day or at the following midnight

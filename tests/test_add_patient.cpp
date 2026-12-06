@@ -97,3 +97,22 @@ TEST(AddPatientTest, NamesAreTrimmed) {
     ASSERT_EQ(id, 1);
     EXPECT_EQ(manager.getPatients().at(id).getFullName(), "John Smith");
 }
+
+TEST(AddPatientTest, PhoneIsTrimmed) {
+    AppointmentManager manager;
+    Contact contact("  123-456-7891 \t", "100 Main st", "jsmith@umb.com");
+    int id = manager.addPatient("John", "Smith", contact);
+    ASSERT_EQ(id, 1);
+    const Contact& saved = manager.getPatients().at(id).getContact();
+    EXPECT_EQ(saved.getPhoneNum(), "123-456-7891");
+    // the rest of the contact is kept as given
+    EXPECT_EQ(saved.getAddress(), "100 Main st");
+    EXPECT_EQ(saved.getEmail(), "jsmith@umb.com");
+}
+
+TEST(AddPatientTest, BlankPhoneIsRejected) {
+    AppointmentManager manager;
+    Contact contact("   ", "100 Main st", "jsmith@umb.com");
+    EXPECT_EQ(manager.addPatient("John", "Smith", contact), -1);
+    EXPECT_TRUE(manager.getPatients().empty());
+}

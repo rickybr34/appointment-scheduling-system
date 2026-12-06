@@ -96,14 +96,17 @@ int AppointmentManager::addPatient(const std::string& firstName, const std::stri
     // input validation before assigning new id
     const std::string first = trimWhitespace(firstName);
     const std::string last = trimWhitespace(lastName);
+    const std::string phone = trimWhitespace(contact.getPhoneNum());
     if (first.empty() || last.empty()) {
         return -1;
     }
-    if (!Contact::isPhoneValid(contact.getPhoneNum())){
+    if (!Contact::isPhoneValid(phone)){
         return -1;
     }
+    // store the trimmed phone so searching by phone finds this patient
+    const Contact trimmedContact(phone, contact.getAddress(), contact.getEmail());
     int id = m_nextPatientId++;
-    m_patients.insert({id, Patient(id, first, last, contact)});
+    m_patients.insert({id, Patient(id, first, last, trimmedContact)});
     return id;
 
 }
@@ -111,11 +114,14 @@ int AppointmentManager::addPatient(const std::string& firstName, const std::stri
 int AppointmentManager::addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact) {
     const std::string first = trimWhitespace(firstName);
     const std::string last = trimWhitespace(lastName);
-    if (first.empty() || last.empty() || !Contact::isPhoneValid(contact.getPhoneNum())) {
+    const std::string phone = trimWhitespace(contact.getPhoneNum());
+    if (first.empty() || last.empty() || !Contact::isPhoneValid(phone)) {
         return -1;
     }
+    // store the trimmed phone so searching by phone finds this provider
+    const Contact trimmedContact(phone, contact.getAddress(), contact.getEmail());
     int id = m_nextProviderId++;
-    m_providers.insert({id, Provider(id, first, last, contact)});
+    m_providers.insert({id, Provider(id, first, last, trimmedContact)});
     return id;
 }
 
