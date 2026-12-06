@@ -58,6 +58,9 @@ std::string getSearchMethodName(int searchMethod) {
     return "ID";
 }   
 
+// line printed before and after the search screens
+const std::string SEARCH_DIVIDER = "------------------------";
+
 // prints one search result in format ID | full name | phone
 void printPerson(int personID, const Person& person) {
     std::cout << "  ID: " << personID
@@ -80,6 +83,9 @@ bool showPatientMatches(const AppointmentManager& manager, int searchMethod, con
         }
     }
 
+    if (!matches.empty()) {
+        std::cout << "\nFound " << matches.size() << " patient(s):\n";
+    }
     for (const Patient* patient : matches) {
         printPerson(patient->getPatientID(), *patient);
     }
@@ -101,6 +107,9 @@ bool showProviderMatches(const AppointmentManager& manager, int searchMethod, co
         }
     }
 
+    if (!matches.empty()) {
+        std::cout << "\nFound " << matches.size() << " provider(s):\n";
+    }
     for (const Provider* provider : matches) {
         printPerson(provider->getProviderID(), *provider);
     }
@@ -109,17 +118,18 @@ bool showProviderMatches(const AppointmentManager& manager, int searchMethod, co
 
 // asks what to search for, shows the matches and offers other options if there are none
 void searchMenu(const AppointmentManager& manager) {
-    const int personType = readUserSelection("\nSearch for:\n1. Patient\n2. Provider\n~Pick: ", 2);
+    std::cout << "\n" << SEARCH_DIVIDER << "\n";
+    const int personType = readUserSelection("Search for:\n1. Patient\n2. Provider\n~Pick: ", 2);
     int searchMethod = readUserSelection("\nSearch by:\n1. Name\n2. Phone\n3. ID\n~Pick: ", 3);
 
     while (true) {
         std::string prompt;
         if (searchMethod == 1) {
-            prompt = "~Enter name: ";
+            prompt = "\n~Enter name: ";
         } else if (searchMethod == 2) {
-            prompt = "~Enter phone (XXX-XXX-XXXX): ";
+            prompt = "\n~Enter phone (XXX-XXX-XXXX): ";
         } else {
-            prompt = "~Enter ID: ";
+            prompt = "\n~Enter ID: ";
         }
         const std::string query = readLine(prompt);
 
@@ -130,7 +140,7 @@ void searchMenu(const AppointmentManager& manager) {
             foundMatches = showProviderMatches(manager, searchMethod, query);
         }
         if (foundMatches) {
-            std::cout << "\n";
+            std::cout << SEARCH_DIVIDER << "\n\n";
             return;
         }
 
@@ -160,6 +170,7 @@ void searchMenu(const AppointmentManager& manager) {
         const int notFoundSelection = readUserSelection("~Pick: ", 4);
 
         if (notFoundSelection == 4) {
+            std::cout << SEARCH_DIVIDER << "\n\n";
             return;
         }
         if (notFoundSelection == 2) {
