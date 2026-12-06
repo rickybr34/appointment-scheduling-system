@@ -311,6 +311,30 @@ void viewPatients(const AppointmentManager& manager){
 
 }
 
+// prints every registered provider in sorted id order
+void viewProviders(const AppointmentManager& manager){
+    const std::unordered_map<int, Provider>& providersRegistered = manager.getProviders();
+
+    if(!providersRegistered.empty()){
+        // Display providers in order by ID
+        std::vector<int> providerIDs;
+        for (const auto& entry : providersRegistered){
+            providerIDs.push_back(entry.first);
+        }
+        std::sort(providerIDs.begin(), providerIDs.end());
+
+        for (int id : providerIDs){
+            const Provider& provider = providersRegistered.at(id);
+            std::cout << "\n------------------------\n";
+            std::cout << "~Dr. " << provider.getFullName() << std::endl;
+            std::cout << "~ID: " << id << std::endl;
+        }
+        std::cout << "------------------------\n" << std::endl;
+    } else {
+        std::cout << "No Providers Registered.\n------------------------\n" << std::endl;
+    }
+}
+
 int main() {
     std::cout << "\n====================================\n"
               << "       CLINIC APPOINTMENT SYSTEM\n"
@@ -376,6 +400,11 @@ int main() {
         } else if (choice == "2") {
             std::cout << "\nPatients:" << std::endl;
             viewPatients(manager);
+
+        // addtional setup for provider view 
+        } else if (choice == "4") {
+            std::cout << "\nProviders:" << std::endl;
+            viewProviders(manager);
 
         // Setup for provider
         } else if (choice == "3") {
