@@ -262,3 +262,73 @@ TEST(SearchProvidersByPhoneEmptyTest, NoneRegistered) {
     AppointmentManager manager;
     EXPECT_TRUE(manager.searchProvidersByPhone("617-555-1234").empty());
 }
+
+class FindPatientByIdTest : public ::testing::Test {
+protected:
+    AppointmentManager manager;
+
+    void SetUp() override {
+        const Contact contact("617-555-1234", "10 Main Blvd", "test@example.com");
+        manager.addPatient("Denzel", "Washington", contact);  // 1
+        manager.addPatient("Ariana", "Grande", contact);      // 2
+    }
+};
+
+TEST_F(FindPatientByIdTest, ReturnsMatchingPerson) {
+    const Patient* found = manager.findPatientById(2);
+    ASSERT_NE(found, nullptr);
+    EXPECT_EQ(found->getPatientID(), 2);
+    EXPECT_EQ(found->getFullName(), "Ariana Grande");
+}
+
+TEST_F(FindPatientByIdTest, UnknownIdReturnsNull) {
+    EXPECT_EQ(manager.findPatientById(99), nullptr);
+    EXPECT_EQ(manager.findPatientById(0), nullptr);
+    EXPECT_EQ(manager.findPatientById(-1), nullptr);
+}
+
+TEST(FindPatientByIdEmptyTest, NoneRegistered) {
+    AppointmentManager manager;
+    EXPECT_EQ(manager.findPatientById(1), nullptr);
+}
+
+class FindProviderByIdTest : public ::testing::Test {
+protected:
+    AppointmentManager manager;
+
+    void SetUp() override {
+        const Contact contact("617-555-1234", "10 Main Blvd", "test@example.com");
+        manager.addProvider("Denzel", "Washington", contact);  // 1
+        manager.addProvider("Ariana", "Grande", contact);      // 2
+    }
+};
+
+TEST_F(FindProviderByIdTest, ReturnsMatchingPerson) {
+    const Provider* found = manager.findProviderById(2);
+    ASSERT_NE(found, nullptr);
+    EXPECT_EQ(found->getProviderID(), 2);
+    EXPECT_EQ(found->getFullName(), "Ariana Grande");
+}
+
+TEST_F(FindProviderByIdTest, UnknownIdReturnsNull) {
+    EXPECT_EQ(manager.findProviderById(99), nullptr);
+    EXPECT_EQ(manager.findProviderById(0), nullptr);
+    EXPECT_EQ(manager.findProviderById(-1), nullptr);
+}
+
+TEST(FindProviderByIdEmptyTest, NoneRegistered) {
+    AppointmentManager manager;
+    EXPECT_EQ(manager.findProviderById(1), nullptr);
+}
+
+TEST(FindByIdSeparationTest, PatientAndProviderIdsAreSeparate) {
+    const Contact contact("617-555-1234", "10 Main Blvd", "test@example.com");
+
+    AppointmentManager onlyPatient;
+    onlyPatient.addPatient("Denzel", "Washington", contact);
+    EXPECT_EQ(onlyPatient.findProviderById(1), nullptr);
+
+    AppointmentManager onlyProvider;
+    onlyProvider.addProvider("Meredith", "Grey", contact);
+    EXPECT_EQ(onlyProvider.findPatientById(1), nullptr);
+}

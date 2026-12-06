@@ -49,6 +49,10 @@ public:
 
     // same rules as searchPatientsByPhone, applied to providers
     std::vector<const Provider*> searchProvidersByPhone(const std::string& query) const;
+    // returns the patient with this ID, or nullptr if there is none
+    const Patient* findPatientById(int id) const;
+    // returns the provider with this ID, or nullptr if there is none
+    const Provider* findProviderById(int id) const;
     
     const std::vector<Appointment>& getAppointments() const;
 

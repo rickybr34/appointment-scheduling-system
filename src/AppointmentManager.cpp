@@ -22,6 +22,16 @@ static bool nameStartsWith(const Person& person, const std::string& normalizedQu
            startsWith(toLower(person.getLastName()), normalizedQuery);
 }
 
+// returns the person stored under id, or nullptr if there is none
+template <typename T>  // T is Patient or Provider
+static const T* findById(const std::unordered_map<int, T>& people, int id) {
+    auto it = people.find(id);
+    if (it == people.end()) {
+        return nullptr;
+    }
+    return &it->second;  // it->first is the ID, it->second is the person
+}
+
 // removes any whitespace from user input before or after their first and last name
 // middle spaces are kept for example, someone with 2 first names like "Sara Rose"
 std::string AppointmentManager::trimWhitespace(const std::string& text) {
@@ -145,6 +155,14 @@ std::vector<const Patient*> AppointmentManager::searchPatientsByPhone(const std:
         }
     }
     return matches;
+}
+
+const Patient* AppointmentManager::findPatientById(int id) const {
+    return findById(m_patients, id);
+}
+
+const Provider* AppointmentManager::findProviderById(int id) const {
+    return findById(m_providers, id);
 }
 
 const std::unordered_map<int, Provider>& AppointmentManager::getProviders() const {
