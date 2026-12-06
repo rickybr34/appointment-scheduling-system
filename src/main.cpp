@@ -29,11 +29,11 @@ int readInt(const std::string& prompt) {
 
 // sample providers so staff have someone to book with
 void addDemoProviders(AppointmentManager& manager) {
-    int lee = manager.addProvider("Dana", "Lee", Contact("617-555-0101", "1 Clinic Way", "dlee@clinic.com"), "Family Medicine");
+    int lee = manager.addProvider("Dana", "Lee", Contact("617-555-0101", "1 Clinic Way", "dlee@clinic.com"));
     manager.addAvailability(lee, DateTime{2026, 11, 18, 9, 0}, DateTime{2026, 11, 18, 12, 0});
     manager.addAvailability(lee, DateTime{2026, 11, 19, 9, 0}, DateTime{2026, 11, 19, 12, 0});
 
-    int patel = manager.addProvider("Raj", "Patel", Contact("617-555-0102", "1 Clinic Way", "rpatel@clinic.com"), "Pediatrics");
+    int patel = manager.addProvider("Raj", "Patel", Contact("617-555-0102", "1 Clinic Way", "rpatel@clinic.com"));
     manager.addAvailability(patel, DateTime{2026, 11, 18, 13, 0}, DateTime{2026, 11, 18, 16, 0});
     manager.addAvailability(patel, DateTime{2026, 11, 20, 9, 0}, DateTime{2026, 11, 20, 12, 0});
 }
@@ -63,7 +63,7 @@ void scheduleAppointment(AppointmentManager& manager) {
     std::cout << "\nProviders:\n";
     for (int id : providerIds) {
         const Provider& provider = manager.getProviders().at(id);
-        std::cout << "  " << id << ") " << provider.getFullName() << " (" << provider.getSpecialty() << ")\n";
+        std::cout << "  " << id << ") " << provider.getFullName() << "\n";
     }
     int providerID = readInt("Provider ID: ");
     while (manager.getProviders().count(providerID) == 0) {
@@ -144,6 +144,7 @@ int main() {
     // Load previously saved providers when the program starts
     DataStorage::loadProviders(manager);
 
+    // checks if providers is empty before loading demo providers
     if (manager.getProviders().empty()) {
         addDemoProviders(manager);
     }
@@ -213,11 +214,11 @@ int main() {
 
             std::string phone = AppointmentManager::trimWhitespace(readLine("~Phone: "));
             while (!Contact::isPhoneValid(phone)) {
-                std::cout << "~Phone must have 10 digits. Try again.\n";
+                std::cout << "~Phone must have 10 digits in the format XXX-XXX-XXXX. Try again.\n";
                 phone = AppointmentManager::trimWhitespace(readLine("~Phone: "));
             }
 
-            int id = manager.addProvider(firstName, lastName, Contact(phone, "", ""), "Primary Care");
+            int id = manager.addProvider(firstName, lastName, Contact(phone, "", ""));
 
             // during -1 check, if the provider registration failed, print an error message, otherwise print the new provider's name and id
             if (id == -1) {

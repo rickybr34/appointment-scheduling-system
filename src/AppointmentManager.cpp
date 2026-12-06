@@ -29,17 +29,14 @@ int AppointmentManager::addPatient(const std::string& firstName, const std::stri
 
 }
 
-int AppointmentManager::addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact,
-                                    const std::string& speciality) {
+int AppointmentManager::addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact) {
     const std::string first = trimWhitespace(firstName);
     const std::string last = trimWhitespace(lastName);
-    const std::string trimmedSpeciality = trimWhitespace(speciality);
-    if (first.empty() || last.empty() || trimmedSpeciality.empty() ||
-        !Contact::isPhoneValid(contact.getPhoneNum())) {
+    if (first.empty() || last.empty() || !Contact::isPhoneValid(contact.getPhoneNum())) {
         return -1;
     }
     int id = m_nextProviderId++;
-    m_providers.insert({id, Provider(id, first, last, contact, trimmedSpeciality)});
+    m_providers.insert({id, Provider(id, first, last, contact)});
     return id;
 }
 
