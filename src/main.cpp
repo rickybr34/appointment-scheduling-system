@@ -1,5 +1,8 @@
 #include <algorithm>
+#include <ctime>
 #include <iostream>
+#include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -233,10 +236,12 @@ void scheduleAppointment(AppointmentManager& manager) {
         patientID = readInt("Patient ID: ");
     }
 
+    // display providers in order by ID
     std::vector<int> providerIds;
     for (const auto& entry : manager.getProviders()) {
         providerIds.push_back(entry.first);
     }
+    // sort provider IDs to display them in order
     std::sort(providerIds.begin(), providerIds.end());
     std::cout << "\nProviders:\n";
     for (int id : providerIds) {
@@ -249,9 +254,12 @@ void scheduleAppointment(AppointmentManager& manager) {
         providerID = readInt("Provider ID: ");
     }
 
+    // define the available appointment types
     const std::vector<AppointmentType> types = {
         AppointmentType::FollowUp, AppointmentType::Checkup, AppointmentType::NewPatient
     };
+
+    // display appointment types and prompt for selection
     std::cout << "\nAppointment types:\n";
     for (size_t i = 0; i < types.size(); i++) {
         std::cout << "  " << i + 1 << ") " << toString(types[i]) << " (" << getDurationMinutes(types[i]) << " min)\n";
@@ -263,11 +271,14 @@ void scheduleAppointment(AppointmentManager& manager) {
     }
     AppointmentType type = types[typeChoice - 1];
 
+    // get available times for the provider and type
     std::vector<DateTime> times = manager.getAvailableTimes(providerID, type);
     if (times.empty()) {
         std::cout << "No available times for this provider and appointment type.\n\n";
         return;
     }
+
+    // display available times and prompt for selection
     std::cout << "\nAvailable times:\n";
     for (size_t i = 0; i < times.size(); i++) {
         std::cout << "  " << i + 1 << ") " << times[i].toString() << "\n";
@@ -290,6 +301,169 @@ void scheduleAppointment(AppointmentManager& manager) {
               << "  Time:     " << start.toString() << "\n"
               << "  Type:     " << toString(type) << " (" << getDurationMinutes(type) << " min)\n\n";
 }
+// lets staff set a provider's availability for the next four weeks
+void manageProviderAvailability(AppointmentManager& manager) {
+    if (manager.getProviders().empty()) {
+        std::cout << "No providers registered yet. Add a provider first.\n\n";
+        return;
+    }
+
+    // Display providers in order by ID
+    std::vector<int> providerIDs;
+    for (const auto& entry : manager.getProviders()) {
+        providerIDs.push_back(entry.first);
+    }
+    std::sort(providerIDs.begin(), providerIDs.end());
+
+    std::cout << "\nProviders:\n";
+    for (int id : providerIDs) {
+        const Provider& provider = manager.getProviders().at(id);
+        std::cout << "  " << id << ") " << provider.getFullName() << "\n";
+    }
+
+    // Prompt for provider ID and validate
+    int providerID = readInt("Provider ID: ");
+    while (manager.getProviders().count(providerID) == 0) {
+        std::cout << "Unknown provider ID. Try again.\n";
+        providerID = readInt("Provider ID: ");
+    }
+
+    // Let staff select the provider's working days
+    std::cout << "\nSelect the provider's working days:\n"
+              << "1. Monday\n"
+              << "2. Tuesday\n"
+              << "3. Wednesday\n"
+              << "4. Thursday\n"
+              << "5. Friday\n";
+    // prompt asking for days in format (#,#), example 1,3,5
+    std::string dayInput = readLine("~Select days in format (#,#):\n");
+
+    // Use a set to store unique working days
+    std::set<int> workingDays;
+    std::stringstream dayStream(dayInput);
+    std::string dayToken;
+    bool validDays = true;
+
+    // Read and validate each selected weekday
+    while (std::getline(dayStream, dayToken, ',')) {
+        try {
+            // Use a stringstream to parse the day number and check for extra characters
+            std::stringstream tokenStream(dayToken);
+            int dayNumber;
+            char extra;
+
+            // setup tryna keep only numbers 1-5, if not valid, set validDays to false and break
+            if (!(tokenStream >> dayNumber) || (tokenStream >> extra) ||
+                dayNumber < 1 || dayNumber > 5) {
+                validDays = false;
+                break;
+            }
+
+            workingDays.insert(dayNumber);
+        } catch (const std::exception&) {
+            validDays = false;
+            break;
+        }
+    }
+
+    if (!validDays || workingDays.empty()) {
+        std::cout << "Invalid day selection. Please use the format 1,3,5.\n\n";
+        return;
+    }
+
+    // Find the date of next Monday
+    std::time_t now = std::time(nullptr);
+    std::tm* currentDate = std::localtime(&now);
+
+    // for debugging purposes, print the current date
+    if (currentDate == nullptr) {
+        std::cout << "Unable to get the current date.\n\n";
+        return;
+    }
+
+    int daysUntilMonday = (8 - currentDate->tm_wday) % 7;
+
+    // If today is Monday, start with the following Monday
+    if (daysUntilMonday == 0) {
+        daysUntilMonday = 7;
+    }
+    
+    // Create a DateTime object for the next Monday at 00:00
+    DateTime nextMonday{
+        currentDate->tm_year + 1900,
+        currentDate->tm_mon + 1,
+        currentDate->tm_mday,
+        0,
+        0
+    };
+
+    // Add the days until next Monday to the current date
+    nextMonday = nextMonday.plusMinutes(daysUntilMonday * 24 * 60);
+
+    // Create availability for the next four weeks
+    int daysAdded = 0;
+    std::vector<std::string> scheduledDates;
+
+    for (int i = 0; i < 28; i++) {
+        DateTime date = nextMonday.plusMinutes(i * 24 * 60);
+
+        // Monday = 1, Tuesday = 2, through Friday = 5
+        int weekday = (i % 7) + 1;
+
+        if (workingDays.count(weekday) > 0) {
+            // Morning availability: 9 AM - 12 PM
+            DateTime morningStart{date.year, date.month, date.day, 9, 0};
+            DateTime morningEnd{date.year, date.month, date.day, 12, 0};
+
+            // Afternoon availability: 1 PM - 5 PM
+            DateTime afternoonStart{date.year, date.month, date.day, 13, 0};
+            DateTime afternoonEnd{date.year, date.month, date.day, 17, 0};
+
+            // Add availability for both morning and afternoon
+            bool morningAdded = manager.addAvailability(
+                providerID, morningStart, morningEnd
+            );
+            bool afternoonAdded = manager.addAvailability(
+                providerID, afternoonStart, afternoonEnd
+            );
+
+            if (!morningAdded || !afternoonAdded) {
+                std::cout << "Unable to add provider availability.\n\n";
+                return;
+            }
+
+            daysAdded++;    // Increment the count of days added
+
+            // setup months array to convert month number to month name
+            const std::string months[] = {
+                "January", "February", "March", "April",
+                "May", "June", "July", "August",
+                "September", "October", "November", "December"
+            };
+
+            // Store the scheduled date in a readable format
+            scheduledDates.push_back(
+                months[date.month - 1] + " " +
+                std::to_string(date.day) + ", " +
+                std::to_string(date.year)
+            );
+        }
+    }
+
+    // Overall print the provider's availability summary
+    std::cout << "\nProvider availability added successfully!\n"
+            << "------------------------\n"
+            << "Provider: " << manager.getProviders().at(providerID).getFullName() << "\n"
+            << "Working days: " << daysAdded << " days over 4 weeks\n"
+            << "Hours: 9:00 AM - 12:00 PM and 1:00 PM - 5:00 PM\n"
+            << "Schedule:\n";
+
+    for (const std::string& date : scheduledDates) {
+        std::cout << " -" << date << "\n";
+    }
+    std::cout << "------------------------\n\n"; // closing line
+}
+
 
 // prints every registered patient in sorted id order
 void viewPatients(const AppointmentManager& manager){
@@ -439,6 +613,8 @@ int main() {
                         << " registered with ID: " << id << "\n------------------------\n\n";
             }
 
+        } else if (choice == "5") {
+            manageProviderAvailability(manager);
         } else if (choice == "6") {
             scheduleAppointment(manager);
         } else if (choice == "9") {
