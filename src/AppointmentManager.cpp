@@ -1,4 +1,5 @@
 #include "AppointmentManager.h"
+#include "Waitlist.h"
 #include <algorithm>
 #include <cctype>
 
@@ -165,6 +166,26 @@ int AppointmentManager::bookAppt(int patientID, int providerID, const DateTime& 
     return id;
 }
 
+int AppointmentManager::addApptWaitlist(int patientID, int providerID, const DateTime& start, AppointmentType type) {
+    if (m_patients.find(patientID) == m_patients.end()) {
+        return -1;
+    }
+    auto provider = m_providers.find(providerID);
+    if (provider == m_providers.end()) {
+        return -1;
+    }
+
+    int id = m_nextAppointmentId++;
+
+    Appointment appointment(id, patientID, providerID, start, type);
+
+    appointment.setStatus(AppointmentStatus::Waitlisted);
+
+    m_appointments.push_back(appointment);
+
+    return id;
+}
+
 const std::unordered_map<int, Patient>& AppointmentManager::getPatients() const {
     return m_patients;
 }
@@ -214,5 +235,111 @@ void AppointmentManager::loadProvider(const Provider& provider) {
 
     if (provider.getProviderID() >= m_nextProviderId) {
         m_nextProviderId = provider.getProviderID() + 1;
+    }
+}
+
+bool AppointmentManager::cancelAppointment(int appointmentID) {
+    //Searching for if appointment exists
+    for (Appointment& appointment : m_appointments) {
+        if (appointment.getAppointmentID() == appointmentID) {
+            //Checking if appointment had been cancelled already
+            if (appointment.getStatus() != AppointmentStatus::Scheduled) {
+                return false;
+            }
+
+            //Searches for provider assgined to the appointment
+            auto provider = m_providers.find(appointment.getProviderID());
+
+            if (provider == m_providers.end()) {
+                //No match found
+                return false;
+            }
+
+            //Freeing the appointment's time slots
+            if (!provider->second.freeSlots(appointment.getDateTime(), 
+                    appointment.getDurationMinutes())) {
+                return false;
+            }
+
+            //Updating the appointment status
+            appointment.setStatus(AppointmentStatus::Cancelled);
+
+            //Canceling was successful
+            return true;
+        }
+    }
+
+    //AppointmentID not found
+    return false;
+}
+
+bool AppointmentManager::cancelWaitlistedAppointment(int appointmentID) {
+    //Searching for if appointment exists
+    for (Appointment& appointment : m_appointments) {
+        if (appointment.getAppointmentID() == appointmentID) {
+            //Checking if appointment had been cancelled already
+            if (appointment.getStatus() != AppointmentStatus::Waitlisted) {
+                return false;
+            }
+
+            //Updating the appointment status
+            appointment.setStatus(AppointmentStatus::Cancelled);
+
+            //Canceling was successful
+            return true;
+        }
+    }
+
+    //AppointmentID not found
+    return false;
+}
+
+void AppointmentManager::updateWaitlist(int providerID, DateTime date, Waitlist& waitlist) {
+    //Finds provider
+    auto provider = m_providers.find(providerID);
+
+    if (provider == m_providers.end()) {
+        return;
+    }
+
+    //Getting waitlisted appointment with provider
+    std::vector<WaitListEntry> requests = waitlist.getMatchRequests(providerID, date);
+
+    //find appointentment that match first come first served
+    for (const WaitListEntry& req : requests) {
+        auto appointment = std::find_if(m_appointments.begin(),
+                                        m_appointments.end(),
+                                        [&req](const Appointment& app) {
+                                            return app.getAppointmentID() == req.appointmentID;
+                                        }
+        );
+
+        if (appointment == m_appointments.end()) {
+            continue;
+        }
+
+        //Checking if appointment is waitlisted
+        if (appointment->getStatus() != AppointmentStatus::Waitlisted) {
+            continue;
+        }
+
+        //Checking if time fits
+        int duration = appointment->getDurationMinutes();
+
+        if (!provider->second.isAvailable(appointment->getDateTime(), duration)) {
+            //Doesn't fit
+            continue;
+        }
+
+        //Reserving provider's time slots
+        if (!provider->second.bookSlots(appointment->getDateTime(), duration)) {
+            continue;
+        }
+
+        //Updateing appointment status
+        appointment->setStatus(AppointmentStatus::Scheduled);
+
+        //Removing request from waitlist
+        waitlist.removeRequest(req.requestID);
     }
 }

@@ -52,6 +52,30 @@ bool Provider::bookSlots(const DateTime& start, int minutes) {
     return true;
 }
 
+bool Provider::freeSlots(const DateTime& start, int minutes) {
+    //Checking that minutes are vaild
+    if (minutes <= 0 || minutes % SLOT_MINUTES != 0) {
+        return false;
+    }
+
+    //Checking if all requested slots exits and are booked
+    for (int offset = 0; offset < minutes; offset += SLOT_MINUTES) {
+        TimeSlot* slot = findSlot(start.plusMinutes(offset));
+
+        if (slot == nullptr || slot->isAvailable()) {
+            return false;
+        }
+    }
+
+    //Freeing all slots
+    for (int offset = 0; offset < minutes; offset += SLOT_MINUTES) {
+        findSlot(start.plusMinutes(offset))->free();
+    }
+
+    //Successfully freed booking
+    return true;
+}
+
 TimeSlot* Provider::findSlot(const DateTime& dateTime) {
     for (TimeSlot& slot : m_availability) {
         if (slot.getDateTime() == dateTime) {

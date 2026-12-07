@@ -12,8 +12,11 @@ TEST(ViewProvidersTest, EmptyProviderList) {
 TEST(ViewProvidersTest, ViewRegisteredProviders) {
     AppointmentManager manager;
 
-    manager.addProvider("John", "Smith");
-    manager.addProvider("Jane", "Doe");
+    Contact contact("123-444-7289", "12 North Way", "JohnS@gmail.com");
+    Contact contact2("321-222-9821", "26 Bark Road", "JaneD@gmail.com");
+
+    manager.addProvider("John", "Smith", contact);
+    manager.addProvider("Jane", "Doe", contact2);
 
     const auto& providers = manager.getProviders();
 

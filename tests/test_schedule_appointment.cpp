@@ -37,7 +37,7 @@ TEST_F(ScheduleAppointmentTest, AvailableTimeIsSaved) {
     EXPECT_EQ(appt.getDateTime(), at(10, 0));
     EXPECT_EQ(appt.getType(), AppointmentType::Checkup);
     EXPECT_EQ(appt.getDurationMinutes(), 30);
-    EXPECT_EQ(appt.getStatus(), "Scheduled");
+    EXPECT_EQ(appt.getStatus(), AppointmentStatus::Scheduled);
 }
 
 TEST_F(ScheduleAppointmentTest, BookedTimeNoLongerListed) {

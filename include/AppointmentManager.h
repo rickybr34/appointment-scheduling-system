@@ -8,6 +8,8 @@
 #include "Patient.h"
 #include "Provider.h"
 
+class Waitlist;
+
 class AppointmentManager {
 public:
     // Registers a new patient and assigns them a unique numerical id
@@ -29,6 +31,9 @@ public:
     // Books an appointment and closes the provider's slots it covers
     // returns -1 if the patient or provider is unknown or the time is not fully available, otherwise returns new id
     int bookAppt(int patientID, int providerID, const DateTime& start, AppointmentType type);
+
+    //Adds an appointment to the waitlist
+    int addApptWaitlist(int patientID, int providerID, const DateTime& start, AppointmentType type);
 
     const std::unordered_map<int, Patient>& getPatients() const;
 
@@ -61,6 +66,14 @@ public:
     // this adds a provide that was loaded from saved data only
     void loadProvider(const Provider& provider);
 
+    //Cancels appointments
+    bool cancelAppointment(int appointmentID);
+
+    //Cancels waitlisted appointments
+    bool cancelWaitlistedAppointment(int appointmentID);
+
+    //Updates waitlist after cancelation
+    void updateWaitlist(int providerID, DateTime date, Waitlist& waitlist);
     // returns a copy of text without leading and trailing whitespace
     static std::string trimWhitespace(const std::string& text);
 
