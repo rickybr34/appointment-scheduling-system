@@ -62,3 +62,24 @@ std::vector<WaitListEntry> Waitlist::getRequests() const {
     }
     return requests;
 }
+
+std::vector<WaitListEntry> Waitlist::getMatchRequests(int providerID, DateTime date) const {
+    std::vector<WaitListEntry> requests;
+
+    //Goes through each date/time in sorted map
+    for (const auto& timeDate : m_waitlist) {
+        //Finds matching date/time
+        if (timeDate.first.year == date.year &&
+            timeDate.first.month == date.month &&
+            timeDate.first.day == date.day) {
+            //looks at each request for date/time
+            for (const auto& req : timeDate.second) {
+                //finds matching providerID
+                if (req.providerID == providerID) {
+                    requests.push_back(req);
+                }
+            }
+        }
+    }
+    return requests;
+}

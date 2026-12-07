@@ -29,6 +29,9 @@ class Waitlist {
 
         //Removes an waitlisted appointment by it's ID
         bool removeRequest(int requestID);
+
+        //Searches for requests that match given date/time and providerID 
+        std::vector<WaitListEntry> getMatchRequests(int providerID, DateTime date) const;
         
         //Checks if the waitlist is empty
         bool isEmpty() const;

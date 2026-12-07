@@ -8,6 +8,8 @@
 #include "Patient.h"
 #include "Provider.h"
 
+class Waitlist;
+
 class AppointmentManager {
 public:
     // Registers a new patient and assigns them a unique numerical id
@@ -44,6 +46,9 @@ public:
 
     //Cancels waitlisted appointments
     bool cancelWaitlistedAppointment(int appointmentID);
+
+    //Updates waitlist after cancelation
+    void updateWaitlist(int providerID, DateTime date, Waitlist& waitlist);
 
 private:
     std::unordered_map<int, Patient> m_patients;

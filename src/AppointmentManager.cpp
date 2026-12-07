@@ -169,3 +169,53 @@ bool AppointmentManager::cancelWaitlistedAppointment(int appointmentID) {
     //AppointmentID not found
     return false;
 }
+
+void AppointmentManager::updateWaitlist(int providerID, DateTime date, Waitlist& waitlist) {
+    //Finds provider
+    auto provider = m_providers.find(providerID);
+
+    if (provider == m_providers.end()) {
+        return;
+    }
+
+    //Getting waitlisted appointment with provider
+    std::vector<WaitListEntry> requests = waitlist.getMatchRequests(providerID, date);
+
+    //find appointentment that match first come first served
+    for (const WaitListEntry& req : requests) {
+        auto appointment = std::find_if(m_appointments.begin(),
+                                        m_appointments.end(),
+                                        [&req](const Appointment& app) {
+                                            return app.getAppointmentID() == req.appointmentID;
+                                        }
+        );
+
+        if (appointment == m_appointments.end()) {
+            continue;
+        }
+
+        //Checking if appointment is waitlisted
+        if (appointment->getStatus() != AppointmentStatus::Waitlisted) {
+            continue;
+        }
+
+        //Checking if time fits
+        int duration = appointment->getDurationMinutes();
+
+        if (!provider->second.isAvailable(appointment->getDateTime(), duration)) {
+            //Doesn't fit
+            continue;
+        }
+
+        //Reserving provider's time slots
+        if (!provider->second.bookSlots(appointment->getDateTime(), duration)) {
+            continue;
+        }
+
+        //Updateing appointment status
+        appointment->setStatus(AppointmentStatus::Scheduled);
+
+        //Removing request from waitlist
+        waitlist.removeRequest(req.requestID);
+    }
+}

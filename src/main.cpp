@@ -156,6 +156,25 @@ bool isValidRequest (const WaitListEntry request, int requestID, int patientID, 
            request.providerID == providerID;
 }
 
+// //Finds scheduled appointments
+// const Appointment* findScheduleAppointment(const std::vector<Appointment>& appointments,
+//                                             int appointmentID, int patientID, int providerID) {
+//     auto found = std::find_if(
+//         appointments.begin(),
+//         appointments.end(),
+//         [appointmentID, patientID, providerID](const Appointment& appointment) {
+//             return isValidAppointment(
+//                 appointment, appointmentID, patientID, providerID);
+//         }
+//     );
+
+//     if (found == appointments.end()) {
+//         return nullptr;
+//     }
+
+//     return &(*found);
+// }
+
 // Cancels appointments
 void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
     if (manager.getPatients().empty()) {
@@ -243,10 +262,13 @@ void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
         //Asking which appointment to cancel
         int appointmentID = readInt("Please enter the Appointment ID: ");
 
+        DateTime appointmentDate;
+        const auto& appointments = manager.getAppointments();
+
         //Checking if the selected appointment belongs to this patient/provider
         auto found = std::find_if(
-            manager.getAppointments().begin(),
-            manager.getAppointments().end(),
+            appointments.begin(),
+            appointments.end(),
             [appointmentID, patientID, providerID](const Appointment& appointment) {
                 return isValidAppointment(appointment, appointmentID, patientID, providerID);
             }
@@ -265,11 +287,14 @@ void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
             );
         }
 
+        appointmentDate = found->getDateTime();
+
         //Canceling appointment
         bool success = manager.cancelAppointment(appointmentID);
 
         if (success) {
             std::cout << "Appointment successfully cancelled!\n\n";
+            manager.updateWaitlist(providerID, appointmentDate, waitlist);
         }
         else {
             std::cout << "Unable to cancel appointment.\n\n";
@@ -413,10 +438,13 @@ void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
             //Asking which appointment to cancel
             int appointmentID = readInt("Please enter the Appointment ID: ");
 
+            DateTime appointmentDate;
+            const auto& appointments = manager.getAppointments();
+
             //Checking if the selected appointment belongs to this patient/provider
             auto found = std::find_if(
-                manager.getAppointments().begin(),
-                manager.getAppointments().end(),
+                appointments.begin(),
+                appointments.end(),
                 [appointmentID, patientID, providerID](const Appointment& appointment) {
                     return isValidAppointment(appointment, appointmentID, patientID, providerID);
                 }
@@ -427,8 +455,8 @@ void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
                 appointmentID = readInt("Appointment ID: ");
 
                 found = std::find_if(
-                    manager.getAppointments().begin(),
-                    manager.getAppointments().end(),
+                    appointments.begin(),
+                    appointments.end(),
                     [appointmentID, patientID, providerID](const Appointment& appointment) {
                         return isValidAppointment(appointment, appointmentID, patientID, providerID);
                     }
@@ -440,6 +468,7 @@ void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
 
             if (success) {
                 std::cout << "Appointment successfully cancelled!\n\n";
+                manager.updateWaitlist(providerID, appointmentDate, waitlist);
             }
             else {
                 std::cout << "Unable to cancel appointment.\n\n";
