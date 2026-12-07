@@ -238,6 +238,14 @@ void AppointmentManager::loadProvider(const Provider& provider) {
     }
 }
 
+void AppointmentManager::loadPatient(const Patient& patient) {
+    m_patients.insert_or_assign(patient.getPatientID(), patient);
+
+    if (patient.getPatientID() >= m_nextPatientId) {
+        m_nextPatientId = patient.getPatientID() + 1;
+    }
+}
+
 bool AppointmentManager::cancelAppointment(int appointmentID) {
     //Searching for if appointment exists
     for (Appointment& appointment : m_appointments) {

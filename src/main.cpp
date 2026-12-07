@@ -951,6 +951,9 @@ int main() {
     // Load previously saved providers when the program starts
     DataStorage::loadProviders(manager);
 
+    // Load previously saved patients when the program starts
+    DataStorage::loadPatients(manager);
+
     // checks if providers is empty before loading demo providers
     if (manager.getProviders().empty()) {
         addDemoProviders(manager);
@@ -1001,6 +1004,7 @@ int main() {
             if (id == -1) {
                 std::cout << "Error: Patient failed to be registered. Make sure all fields are input correctly.\n";
             } else {
+                DataStorage::savePatients(manager);
                 std::cout << "\nNew patient " << firstName << " " << lastName << " registered with ID: " << id << "\n------------------------\n\n";
             }
         } else if (choice == "2") {

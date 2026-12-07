@@ -66,6 +66,9 @@ public:
     // this adds a provide that was loaded from saved data only
     void loadProvider(const Provider& provider);
 
+    // this adds a patieng that was loaded from saved data only
+    void loadPatient(const Patient& patient);
+
     //Cancels appointments
     bool cancelAppointment(int appointmentID);
 
