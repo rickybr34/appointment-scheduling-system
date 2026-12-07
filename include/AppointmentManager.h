@@ -21,6 +21,9 @@ public:
     // outer whitespace is removed from the names and phone before they are checked and stored
     int addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
+    // Removes a provider by ID; returns false if the provider has appointments
+    bool removeProvider(int providerID);
+
     // Adds a slot every SLOT_MINUTES from start up to (not including) end, on the same day or at the following midnight
     // returns false if the provider is unknown or the range is invalid
     bool addAvailability(int providerID, const DateTime& start, const DateTime& end);

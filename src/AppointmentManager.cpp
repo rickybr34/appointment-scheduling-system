@@ -126,6 +126,24 @@ int AppointmentManager::addProvider(const std::string& firstName, const std::str
     return id;
 }
 
+bool AppointmentManager::removeProvider(int providerID) {
+    auto provider = m_providers.find(providerID);
+
+    if (provider == m_providers.end()) {
+        return false;
+    }
+
+    // Check if this provider has any appointment records
+    for (const Appointment& appointment : m_appointments) {
+        if (appointment.getProviderID() == providerID) {
+            return false;
+        }
+    }
+
+    m_providers.erase(provider);
+    return true;
+}
+
 bool AppointmentManager::addAvailability(int providerID, const DateTime& start, const DateTime& end) {
     auto it = m_providers.find(providerID);
     if (it == m_providers.end()) {
