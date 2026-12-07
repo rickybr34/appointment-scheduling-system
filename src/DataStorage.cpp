@@ -116,6 +116,7 @@ void DataStorage::loadPatients(AppointmentManager& manager) {
         std::getline(ss, lastName, ',');
         std::getline(ss, phoneNum, ',');
         std::getline(ss, email, ',');
+
         std::getline(ss, address, ',');
 
         try {
@@ -130,7 +131,8 @@ void DataStorage::loadPatients(AppointmentManager& manager) {
     manager.loadPatient(patient);
 }
 catch (const std::exception&) {
-    // Skip rows with invalid provider IDs
+
+    // Skip rows with invalid patient IDs
             }
         }
 }
