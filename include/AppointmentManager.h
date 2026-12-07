@@ -13,10 +13,12 @@ class Waitlist;
 class AppointmentManager {
 public:
     // Registers a new patient and assigns them a unique numerical id
-    // returns -1 if a name is empty or phone is not valid, otherwise returns new id
+    // returns -1 if a name is blank or phone is not valid, otherwise returns new id
+    // outer whitespace is removed from the names and phone before they are checked and stored
     int addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
-    // Registers a new provider; returns -1 if a name is empty or the phone is invalid, otherwise returns new id
+    // Registers a new provider; returns -1 if a name is blank or the phone is invalid, otherwise returns new id
+    // outer whitespace is removed from the names and phone before they are checked and stored
     int addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
     // Adds a slot every SLOT_MINUTES from start up to (not including) end, on the same day or at the following midnight
@@ -34,8 +36,31 @@ public:
     int addApptWaitlist(int patientID, int providerID, const DateTime& start, AppointmentType type);
 
     const std::unordered_map<int, Patient>& getPatients() const;
+
     std::vector<int> getPatientIDsInOrder() const;
+
+    // patients whose first, last, or full name starts with query (ignores case and outer whitespace), sorted by ID
+    // a blank query matches no one
+    std::vector<const Patient*> searchPatientsByName(const std::string& query) const;
+
+    // patients whose phone equals query (XXX-XXX-XXXX, outer whitespace ignored), sorted by ID
+    // returns nothing if query is not a valid phone number
+    std::vector<const Patient*> searchPatientsByPhone(const std::string& query) const;
+
     const std::unordered_map<int, Provider>& getProviders() const;
+
+    std::vector<int> getProviderIDsInOrder() const;
+
+    // same rules as searchPatientsByName, applied to providers
+    std::vector<const Provider*> searchProvidersByName(const std::string& query) const;
+
+    // same rules as searchPatientsByPhone, applied to providers
+    std::vector<const Provider*> searchProvidersByPhone(const std::string& query) const;
+    // returns the patient with this ID, or nullptr if there is none
+    const Patient* findPatientById(int id) const;
+    // returns the provider with this ID, or nullptr if there is none
+    const Provider* findProviderById(int id) const;
+    
     const std::vector<Appointment>& getAppointments() const;
 
     // this adds a provide that was loaded from saved data only
@@ -49,6 +74,8 @@ public:
 
     //Updates waitlist after cancelation
     void updateWaitlist(int providerID, DateTime date, Waitlist& waitlist);
+    // returns a copy of text without leading and trailing whitespace
+    static std::string trimWhitespace(const std::string& text);
 
 private:
     std::unordered_map<int, Patient> m_patients;

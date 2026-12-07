@@ -1,27 +1,128 @@
 #include "AppointmentManager.h"
 #include "Waitlist.h"
 #include <algorithm>
+#include <cctype>
+
+// lowercases a copy of text so name comparisons ignore case
+static std::string toLower(std::string text) {
+    for (char& c : text) {
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return text;
+}
+
+// true if text begins with prefix
+static bool startsWith(const std::string& text, const std::string& prefix) {
+    return text.substr(0, prefix.size()) == prefix;
+}
+
+// true if the persons first, last, or full name starts with normalizedQuery (already lowercase)
+static bool nameStartsWith(const Person& person, const std::string& normalizedQuery) {
+    // checking the full name also covers the first name, since the full name begins with it
+    return startsWith(toLower(person.getFullName()), normalizedQuery) ||
+           startsWith(toLower(person.getLastName()), normalizedQuery);
+}
+
+// returns the map's IDs in ascending order
+template <typename T>  // T is Patient or Provider
+static std::vector<int> getIDsInOrder(const std::unordered_map<int, T>& people) {
+    std::vector<int> ids;
+    // each entry is [id, person]
+    for (const auto& entry : people) {
+        ids.push_back(entry.first);
+    }
+    std::sort(ids.begin(), ids.end());
+    return ids;
+}
+
+// returns everyone whose first, last, or full name starts with query, sorted by ID
+template <typename T>
+static std::vector<const T*> searchByName(const std::unordered_map<int, T>& people, const std::string& query) {
+    std::vector<const T*> matches;
+    const std::string normalizedQuery = toLower(AppointmentManager::trimWhitespace(query));
+    // an empty string starts every name, so stop here
+    if (normalizedQuery.empty()) {
+        return matches;
+    }
+    for (int id : getIDsInOrder(people)) {
+        const T& person = people.at(id);
+        if (nameStartsWith(person, normalizedQuery)) {
+            matches.push_back(&person);
+        }
+    }
+    return matches;
+}
+
+// returns everyone whose phone equals query, sorted by ID
+template <typename T>
+static std::vector<const T*> searchByPhone(const std::unordered_map<int, T>& people, const std::string& query) {
+    std::vector<const T*> matches;
+    const std::string phone = AppointmentManager::trimWhitespace(query);
+    // the query must use the same XXX-XXX-XXXX format as stored phones
+    if (!Contact::isPhoneValid(phone)) {
+        return matches;
+    }
+    for (int id : getIDsInOrder(people)) {
+        const T& person = people.at(id);
+        if (person.getContact().getPhoneNum() == phone) {
+            matches.push_back(&person);
+        }
+    }
+    return matches;
+}
+
+// returns the person stored under id, or nullptr if there is none
+template <typename T>  // T is Patient or Provider
+static const T* findById(const std::unordered_map<int, T>& people, int id) {
+    auto it = people.find(id);
+    if (it == people.end()) {
+        return nullptr;
+    }
+    return &it->second;  // it->first is the ID, it->second is the person
+}
+
+// removes any whitespace from user input before or after their first and last name
+// middle spaces are kept for example, someone with 2 first names like "Sara Rose"
+std::string AppointmentManager::trimWhitespace(const std::string& text) {
+    const std::string whitespace = " \t\n\r\f\v";
+    const std::size_t start = text.find_first_not_of(whitespace);
+    if (start == std::string::npos) {
+        return "";  // empty or all whitespace
+    }
+    const std::size_t end = text.find_last_not_of(whitespace);
+    return text.substr(start, end - start + 1);
+}
 
 int AppointmentManager::addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact) {
     // input validation before assigning new id
-    if (firstName.empty() || lastName.empty()) {
+    const std::string first = trimWhitespace(firstName);
+    const std::string last = trimWhitespace(lastName);
+    const std::string phone = trimWhitespace(contact.getPhoneNum());
+    if (first.empty() || last.empty()) {
         return -1;
     }
-    if (!Contact::isPhoneValid(contact.getPhoneNum())){
+    if (!Contact::isPhoneValid(phone)){
         return -1;
     }
+    // store the trimmed phone so searching by phone finds this patient
+    const Contact trimmedContact(phone, contact.getAddress(), contact.getEmail());
     int id = m_nextPatientId++;
-    m_patients.insert({id, Patient(id, firstName, lastName, contact)});
+    m_patients.insert({id, Patient(id, first, last, trimmedContact)});
     return id;
 
 }
 
 int AppointmentManager::addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact) {
-    if (firstName.empty() || lastName.empty() || !Contact::isPhoneValid(contact.getPhoneNum())) {
+    const std::string first = trimWhitespace(firstName);
+    const std::string last = trimWhitespace(lastName);
+    const std::string phone = trimWhitespace(contact.getPhoneNum());
+    if (first.empty() || last.empty() || !Contact::isPhoneValid(phone)) {
         return -1;
     }
+    // store the trimmed phone so searching by phone finds this provider
+    const Contact trimmedContact(phone, contact.getAddress(), contact.getEmail());
     int id = m_nextProviderId++;
-    m_providers.insert({id, Provider(id, firstName, lastName, contact)});
+    m_providers.insert({id, Provider(id, first, last, trimmedContact)});
     return id;
 }
 
@@ -91,18 +192,41 @@ const std::unordered_map<int, Patient>& AppointmentManager::getPatients() const 
 
 // returns a new sorted list of patient IDs in ascending order
 std::vector<int> AppointmentManager::getPatientIDsInOrder() const {
-    std::vector<int> ids;
-    // patient is [id, Patient]
-    for (const auto& patient : m_patients){
-        ids.push_back(patient.first);
-    }
-    std::sort(ids.begin(), ids.end());
-    return ids;
-
+    return getIDsInOrder(m_patients);
 }
+std::vector<const Patient*> AppointmentManager::searchPatientsByName(const std::string& query) const {
+    return searchByName(m_patients, query);
+}
+
+std::vector<const Patient*> AppointmentManager::searchPatientsByPhone(const std::string& query) const {
+    return searchByPhone(m_patients, query);
+}
+
+const Patient* AppointmentManager::findPatientById(int id) const {
+    return findById(m_patients, id);
+}
+
+const Provider* AppointmentManager::findProviderById(int id) const {
+    return findById(m_providers, id);
+}
+
 const std::unordered_map<int, Provider>& AppointmentManager::getProviders() const {
     return m_providers;
 }
+
+// returns a new sorted list of provider IDs in ascending order
+std::vector<int> AppointmentManager::getProviderIDsInOrder() const {
+    return getIDsInOrder(m_providers);
+}
+
+std::vector<const Provider*> AppointmentManager::searchProvidersByName(const std::string& query) const {
+    return searchByName(m_providers, query);
+}
+
+std::vector<const Provider*> AppointmentManager::searchProvidersByPhone(const std::string& query) const {
+    return searchByPhone(m_providers, query);
+}
+
 const std::vector<Appointment>& AppointmentManager::getAppointments() const {
     return m_appointments;
 }

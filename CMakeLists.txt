@@ -79,6 +79,7 @@ if(BUILD_TESTING)
         tests/test_add_patient.cpp
         tests/test_schedule_appointment.cpp
         tests/test_cancel_appointment.cpp
+        tests/test_search_functionality.cpp
         src/Appointment.cpp
         src/AppointmentManager.cpp
         src/Contact.cpp
