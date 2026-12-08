@@ -1,0 +1,19 @@
+#Automated Tests
+We used GoogleTest to check that the main features of the Clinic Appointment System work as expected.
+
+#Running the Tests
+From the project root, run:
+> ctest --test-dir build --output-on-failure
+
+#Test Coverage
+The automated tests cover different parts of the application, including:
+-Patient management
+-Provider management
+-Appointment scheduling and cancellation
+-Search functionality
+-Provider availability
+-Waitlist functionality
+
+#Test Results
+The test suite completed successfully with 99 out of 99 tests passing.
+
