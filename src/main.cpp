@@ -1029,9 +1029,45 @@ int main() {
                 DataStorage::savePatients(manager);
                 std::cout << "\nNew patient " << firstName << " " << lastName << " registered with ID: " << id << "\n------------------------\n\n";
             }
+            //patient view page
         } else if (choice == "2") {
             std::cout << "\nPatients:" << std::endl;
             viewPatients(manager);
+            // patient delete page
+            if (!manager.getPatients().empty()) {
+                std::string input = readLine("Enter C + Patient ID to remove (example: C3) or X to go back: ");
+
+                if (input == "X" || input == "x") {
+                    std::cout << "Returning to main menu.\n";
+                } else if (input.length() > 1 && (input[0] == 'C' || input[0] == 'c')) {
+                    try {
+                        size_t pos;
+                        int patientID = std::stoi(input.substr(1), &pos);
+
+                        if (pos != input.length() - 1) {
+                            std::cout << "Invalid input.\n";
+                        } else {
+                            std::string confirm = readLine("Are you sure you want to remove Patient ID "
+                                    + std::to_string(patientID) + "? This also deletes their appointments. (Y/N): ");
+
+                            if (confirm == "Y" || confirm == "y") {
+                                if (manager.removePatient(patientID)) {
+                                    DataStorage::savePatients(manager);
+                                    std::cout << "Patient removed successfully.\n";
+                                } else {
+                                    std::cout << "Patient not found. Cannot remove.\n";
+                                }
+                            } else {
+                                std::cout << "Patient removal cancelled.\n";
+                            }
+                        }
+                    } catch (...) {
+                        std::cout << "Invalid patient ID.\n";
+                    }
+                } else {
+                    std::cout << "Invalid input.\n";
+                }
+            }
 
         // Setup for provider
         } else if (choice == "3") {
