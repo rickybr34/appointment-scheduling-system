@@ -80,6 +80,7 @@ if(BUILD_TESTING)
         tests/test_schedule_appointment.cpp
         tests/test_cancel_appointment.cpp
         tests/test_search_functionality.cpp
+        tests/test_remove_patient.cpp
         src/Appointment.cpp
         src/AppointmentManager.cpp
         src/Contact.cpp
