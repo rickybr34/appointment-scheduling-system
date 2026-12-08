@@ -369,13 +369,13 @@ The class diagram illustrates the relationships between the main classes in the 
 For more information about the system design and class responsibilities, see:
 
 - [Architecture Documentation](docs/architecture.md)
-- [Class Diagram](docs/ClassDiagram.png)
+- [Class Diagram](docs/ClassDiagram_diagram.png)
 
 ### Vertical Slice
 
 The vertical slice diagram illustrates an example of how different parts of the system work together to support an application workflow.
 
-![Clinic Appointment System Vertical Slice](docs/VerticalSlice.png)
+![Clinic Appointment System Vertical Slice](docs/Vertical Slice.png)
 
 ## 12. Original Project Requirements
 
