@@ -17,9 +17,15 @@ public:
     // outer whitespace is removed from the names and phone before they are checked and stored
     int addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
+    // REmoves a patient by id along with their appointments, returns false if the patient does not exist
+    bool removePatient(int patientID);
+
     // Registers a new provider; returns -1 if a name is blank or the phone is invalid, otherwise returns new id
     // outer whitespace is removed from the names and phone before they are checked and stored
     int addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact);
+
+    // Removes a provider by ID; returns false if the provider has appointments
+    bool removeProvider(int providerID);
 
     // Adds a slot every SLOT_MINUTES from start up to (not including) end, on the same day or at the following midnight
     // returns false if the provider is unknown or the range is invalid
@@ -70,6 +76,9 @@ public:
 
     // this adds a provide that was loaded from saved data only
     void loadProvider(const Provider& provider);
+
+    // this adds a patieng that was loaded from saved data only
+    void loadPatient(const Patient& patient);
 
     //Cancels appointments
     bool cancelAppointment(int appointmentID);

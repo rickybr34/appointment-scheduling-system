@@ -109,7 +109,43 @@ int AppointmentManager::addPatient(const std::string& firstName, const std::stri
     int id = m_nextPatientId++;
     m_patients.insert({id, Patient(id, first, last, trimmedContact)});
     return id;
+}
 
+bool AppointmentManager::removePatient(int patientID) {
+    auto patient = m_patients.find(patientID);
+
+    if (patient == m_patients.end()) {
+        return false;
+    }
+
+    // Check if this patient has any appointments and free timeslots from provider
+    for (const Appointment& appointment : m_appointments) {
+        if (appointment.getPatientID() == patientID && appointment.getStatus() == AppointmentStatus::Scheduled) {
+            auto provider = m_providers.find(appointment.getProviderID());
+            if (provider != m_providers.end()) {
+                provider->second.freeSlots(appointment.getDateTime(), appointment.getDurationMinutes());
+            }
+        }
+    }
+    // Delete their appointments by moving every appointment we keep to the front,
+    // then cutting off whatever is left over at the end
+
+    // true if appointment is someone elses, so we keep
+    auto belongsToOtherPatient = [patientID](const Appointment& appointment) {
+        return appointment.getPatientID() != patientID;
+    };
+
+    std::size_t keepApptCount = 0;  // index where the next kept appointment (not belonging to deleted patients) moves to
+    for (std::size_t i = 0; i < m_appointments.size(); i++) {
+        if (belongsToOtherPatient(m_appointments[i])) {
+            m_appointments[keepApptCount] = m_appointments[i];
+            keepApptCount++;
+        }
+    }
+    // remove the rest \ after the kept appointments
+    m_appointments.erase(m_appointments.begin() + keepApptCount, m_appointments.end());
+    m_patients.erase(patient);
+    return true;
 }
 
 int AppointmentManager::addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact) {
@@ -124,6 +160,24 @@ int AppointmentManager::addProvider(const std::string& firstName, const std::str
     int id = m_nextProviderId++;
     m_providers.insert({id, Provider(id, first, last, trimmedContact)});
     return id;
+}
+
+bool AppointmentManager::removeProvider(int providerID) {
+    auto provider = m_providers.find(providerID);
+
+    if (provider == m_providers.end()) {
+        return false;
+    }
+
+    // Check if this provider has any appointment records
+    for (const Appointment& appointment : m_appointments) {
+        if (appointment.getProviderID() == providerID) {
+            return false;
+        }
+    }
+
+    m_providers.erase(provider);
+    return true;
 }
 
 bool AppointmentManager::addAvailability(int providerID, const DateTime& start, const DateTime& end) {
@@ -248,6 +302,14 @@ void AppointmentManager::loadProvider(const Provider& provider) {
 
     if (provider.getProviderID() >= m_nextProviderId) {
         m_nextProviderId = provider.getProviderID() + 1;
+    }
+}
+
+void AppointmentManager::loadPatient(const Patient& patient) {
+    m_patients.insert_or_assign(patient.getPatientID(), patient);
+
+    if (patient.getPatientID() >= m_nextPatientId) {
+        m_nextPatientId = patient.getPatientID() + 1;
     }
 }
 

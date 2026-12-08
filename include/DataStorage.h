@@ -8,6 +8,9 @@ class DataStorage {
 public:
     static void saveProviders(const AppointmentManager& manager);
     static void loadProviders(AppointmentManager& manager);
+    
+    static void savePatients(const AppointmentManager& manager);
+    static void loadPatients(AppointmentManager& manager);
 };
 
 #endif
