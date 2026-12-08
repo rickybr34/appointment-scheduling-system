@@ -273,15 +273,29 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
     }
     AppointmentType type = types[typeChoice - 1];
 
+    int year = 2026;
+    int month = 12;
+    std::cout << "There are only appointments available for December 2026\nPlease enter a date (1-31)\n";
+    int day = readInt("Selected Day: ");
+
+    while (day < 1 || day > 31) {
+        std::cout << "Invaild date Please try again\n";
+        day = readInt("Selected Day: ");
+    }
+
+    DateTime date{year, month, day, 0, 0};
+
+    const Provider& provider = manager.getProviders().at(providerID);
+
     // get available times for the provider and type
-    std::vector<DateTime> times = manager.getAvailableTimes(providerID, type);
+    std::vector<DateTime> times = manager.getProviderWorkingTimes(providerID, date, type);
     if (times.empty()) {
-        std::cout << "No available times for this provider and appointment type.\n\n";
+        std::cout << "No working times for this provider and appointment type.\n\n";
         return;
     }
 
     // display available times and prompt for selection
-    std::cout << "\nAvailable times:\n";
+    std::cout << "\nWorking times:\n";
     for (size_t i = 0; i < times.size(); i++) {
         std::cout << "  " << i + 1 << ") " << times[i].toString() << "\n";
     }
@@ -328,6 +342,7 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
               << "  Time:     " << start.toString() << "\n"
               << "  Type:     " << toString(type) << " (" << getDurationMinutes(type) << " min)\n\n";
 }
+
 // lets staff set a provider's availability for the next four weeks
 void manageProviderAvailability(AppointmentManager& manager) {
     if (manager.getProviders().empty()) {
@@ -490,7 +505,6 @@ void manageProviderAvailability(AppointmentManager& manager) {
     }
     std::cout << "------------------------\n\n"; // closing line
 }
-
 
 //Finds a schduled appointment
 bool isValidAppointment (const Appointment& appointment, int appointmentID,
@@ -1043,18 +1057,24 @@ int main() {
         } else if (choice == "4") {
             std::cout << "\nProviders:" << std::endl;
             viewProviders(manager);
-        
         //Manage Provider Availability
         } else if (choice == "5") {
             manageProviderAvailability(manager);
+        //Schedule Appointment
         } else if (choice == "6") {
             scheduleAppointment(manager, waitlist);
+        } else if (choice == "7") {
+            std::cout << "View Scheduled appointment not available";
+        //Veiw Waitlist
+        } else if (choice == "8"){
+            viewWaitlist(waitlist);
+        //Search
         } else if (choice == "9") {
             searchMenu(manager);
-
         //Cancels appointments
         } else if (choice == "10") {
             cancelAppointment(manager, waitlist);
+        //Exits menu
         } else if (choice == "0") {
                 break;
         } else { // additional condition, for reattempting the menu if the user input is invalid

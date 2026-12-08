@@ -28,6 +28,9 @@ public:
     // Start times where the provider can fit an appointment of the given type
     std::vector<DateTime> getAvailableTimes(int providerID, AppointmentType type) const;
 
+    //Gets provider's times available or not
+    std::vector<DateTime> getProviderWorkingTimes(int providerID, const DateTime& date, AppointmentType type) const;
+
     // Books an appointment and closes the provider's slots it covers
     // returns -1 if the patient or provider is unknown or the time is not fully available, otherwise returns new id
     int bookAppt(int patientID, int providerID, const DateTime& start, AppointmentType type);
@@ -56,8 +59,10 @@ public:
 
     // same rules as searchPatientsByPhone, applied to providers
     std::vector<const Provider*> searchProvidersByPhone(const std::string& query) const;
+    
     // returns the patient with this ID, or nullptr if there is none
     const Patient* findPatientById(int id) const;
+    
     // returns the provider with this ID, or nullptr if there is none
     const Provider* findProviderById(int id) const;
     

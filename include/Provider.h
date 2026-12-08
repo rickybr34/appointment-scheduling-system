@@ -23,6 +23,9 @@ public:
     // Start times where an appointment of the given length fits, in time order
     std::vector<DateTime> getAvailableStartTimes(int minutes) const;
 
+    //Gets all working hours
+    std::vector<DateTime> getWorkingTimes(const DateTime& date, int minutes) const;
+
     // Books every slot covering [start, start + minutes); returns false and books nothing if not available
     bool bookSlots(const DateTime& start, int minutes);
 
