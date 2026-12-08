@@ -17,6 +17,9 @@ public:
     // outer whitespace is removed from the names and phone before they are checked and stored
     int addPatient(const std::string& firstName, const std::string& lastName, const Contact& contact);
 
+    // REmoves a patient by id along with their appointments, returns false if the patient does not exist
+    bool removePatient(int patientID);
+
     // Registers a new provider; returns -1 if a name is blank or the phone is invalid, otherwise returns new id
     // outer whitespace is removed from the names and phone before they are checked and stored
     int addProvider(const std::string& firstName, const std::string& lastName, const Contact& contact);
