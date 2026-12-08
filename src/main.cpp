@@ -1047,7 +1047,42 @@ int main() {
         } else if (choice == "4") {
             std::cout << "\nProviders:" << std::endl;
             viewProviders(manager);
-        
+
+            if (!manager.getProviders().empty()) {
+                std::string input = readLine("Enter C + Provider ID to remove (example: C3) or X to go back: ");
+
+                if (input == "X" || input == "x") {
+                    std::cout << "Returning to main menu.\n";
+                } else if (input.length() > 1 && (input[0] == 'C' || input[0] == 'c')) {
+                    try {
+                        size_t pos;
+                        int providerID = std::stoi(input.substr(1), &pos);
+
+                        if (pos != input.length() - 1) {
+                            std::cout << "Invalid input.\n";
+                        } else {
+                            std::string confirm = readLine("Are you sure you want to remove Provider ID "
+                                    + std::to_string(providerID) + "? (Y/N): ");
+
+                            if (confirm == "Y" || confirm == "y") {
+                                if (manager.removeProvider(providerID)) {
+                                    DataStorage::saveProviders(manager);
+                                    std::cout << "Provider removed successfully.\n";
+                                } else {
+                                    std::cout << "Provider not found or has appointment records. Cannot remove.\n";
+                                }
+                            } else {
+                                std::cout << "Provider removal cancelled.\n";
+                            }
+                        }
+                    } catch (...) {
+                        std::cout << "Invalid provider ID.\n";
+                    }
+                } else {
+                    std::cout << "Invalid input.\n";
+                }
+            }
+
         //Manage Provider Availability
         } else if (choice == "5") {
             manageProviderAvailability(manager);
