@@ -13,13 +13,13 @@ void DataStorage::saveProviders(const AppointmentManager& manager) {
         return;
     }
 
-    // as the header row, I will setup as "providerID,firstName,lastName,phone"
-    file << "providerID,firstName,lastName,phone\n";
+    // as the header row, I will setup as "providerID;firstName;lastName;phone"
+    file << "providerID;firstName;lastName;phone\n";
 
     for (const auto& [id, provider] : manager.getProviders()) {
-        file << id << ","
-             << provider.getFirstName() << ","
-             << provider.getLastName() << ","
+        file << id << ";"
+             << provider.getFirstName() << ";"
+             << provider.getLastName() << ";"
              << provider.getContact().getPhoneNum() << "\n";
     }
     file.close();
@@ -46,10 +46,10 @@ void DataStorage::loadProviders(AppointmentManager& manager) {
         std::string lastName;
         std::string phone;
 
-        std::getline(ss, idText, ',');
-        std::getline(ss, firstName, ',');
-        std::getline(ss, lastName, ',');
-        std::getline(ss, phone, ',');
+        std::getline(ss, idText, ';');
+        std::getline(ss, firstName, ';');
+        std::getline(ss, lastName, ';');
+        std::getline(ss, phone, ';');
 
         try {
             int providerID = std::stoi(idText);
@@ -79,14 +79,14 @@ void DataStorage::savePatients(const AppointmentManager& manager) {
     }
 
     // the header row
-    file << "PatientID,FirstName,LastName,PhoneNumber,Email,Address\n";
+    file << "PatientID;FirstName;LastName;PhoneNumber;Email;Address\n";
 
     for (const auto& [id, patient] : manager.getPatients()) {
-        file << id << ","
-             << patient.getFirstName() << ","
-             << patient.getLastName() << ","
-             << patient.getContact().getPhoneNum() << ","
-             << patient.getContact().getEmail() << ","
+        file << id << ";"
+             << patient.getFirstName() << ";"
+             << patient.getLastName() << ";"
+             << patient.getContact().getPhoneNum() << ";"
+             << patient.getContact().getEmail() << ";"
              << patient.getContact().getAddress() << "\n";
     }
 }
@@ -114,12 +114,12 @@ void DataStorage::loadPatients(AppointmentManager& manager) {
         std::string email;
         std::string address;
 
-        std::getline(ss, idText, ',');
-        std::getline(ss, firstName, ',');
-        std::getline(ss, lastName, ',');
-        std::getline(ss, phoneNum, ',');
-        std::getline(ss, email, ',');
-        std::getline(ss, address, ',');
+        std::getline(ss, idText, ';');
+        std::getline(ss, firstName, ';');
+        std::getline(ss, lastName, ';');
+        std::getline(ss, phoneNum, ';');
+        std::getline(ss, email, ';');
+        std::getline(ss, address, ';');
 
         try {
             int patientID = std::stoi(idText);
