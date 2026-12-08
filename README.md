@@ -6,23 +6,23 @@
 **Build System:** CMake
 
 ## Contributors
-~ **Ricky Brutus**       – [@rickybr34](https://github.com/rickybr34)
-~ **Hoang Pham**       – [@hoangdevlab](https://github.com/hoangdevlab)
-~ **Jennifer**       – [@jenniferc-boop](https://github.com/jenniferc-boop)
-~ **Sara Kenneally**        – [@Saraken222](https://github.com/Saraken222)
 
-=====================================================================================
+- **Ricky Brutus** – [@rickybr34](https://github.com/rickybr34)
+- **Hoang Pham** – [@hoangdevlab](https://github.com/hoangdevlab)
+- **Jennifer** – [@jenniferc-boop](https://github.com/jenniferc-boop)
+- **Sara Kenneally** – [@Saraken222](https://github.com/Saraken222)
+
+---
 
 ## 1. Project Background and Goal
 
-A small outpatient clinic manages appointments for general healthcare providers. Clinic staff currently coordinate appointments manually and often spend significant time resolving scheduling conflicts, handling cancellations, and contacting patients when earlier appointments become available.
+A small outpatient clinic manages appointments for several healthcare providers. Clinic staff currently coordinate appointments manually and often spend significant time resolving scheduling conflicts, handling cancellations, and contacting patients when earlier appointments become available.
 
 The goal of this project is to develop a **Clinic Appointment and Patient Scheduling System** that helps clinic staff manage patient information, provider information, provider availability, scheduled appointments, cancellations, and patient waitlists.
 
 The system is designed to simplify appointment scheduling, reduce scheduling conflicts, and help clinic staff manage available appointment openings more efficiently.
 
 This project focuses on appointment scheduling operations only. It does not store clinical diagnoses or medical records.
-=====================================================================================
 
 ## 2. Stakeholders
 
@@ -32,8 +32,6 @@ The main stakeholders identified for this project are:
 - **Clinic Staff:** Use the system to register patients and providers, manage availability, schedule appointments, and handle cancellations.
 - **Providers:** Have availability schedules that determine when appointments can be booked.
 - **Patients:** Request appointments and may be placed on a waitlist when an appointment is unavailable.
-
-=====================================================================================
 
 ## 3. Current Scope and Features
 
@@ -55,7 +53,6 @@ The system is a C++ console application that provides the following functionalit
 
 The project is being developed incrementally. The features listed above represent the intended current application scope; individual workflows and edge cases may continue to be improved and tested.
 
-=====================================================================================
 ## 4. Setup Instructions
 
 ### Prerequisites
@@ -123,8 +120,6 @@ g++ --version
 cmake --version
 ```
 
-=====================================================================================
-
 ## 5. Build Instructions
 
 Run the following commands from the project root directory.
@@ -143,7 +138,6 @@ cmake --build build
 
 CMake creates the `build/` directory and generates the application and test executables.
 
-=====================================================================================
 ## 6. Running the Application
 
 After successfully building the project, run the console application.
@@ -161,8 +155,6 @@ After successfully building the project, run the console application.
 ```
 
 For other Windows CMake generators, the executable may be located directly inside `build/`.
-
-=====================================================================================
 
 ## 7. Running Tests
 
@@ -192,8 +184,6 @@ The test files cover the following areas:
 | `test_view_providers.cpp` | Viewing provider information |
 | `test_waitlist.cpp` | Waitlist functionality |
 
-=====================================================================================
-
 ## 8. Data Storage and Persistence
 
 The application uses CSV files in the `data/` directory to store application information.
@@ -208,8 +198,6 @@ These files allow application data to be maintained between program executions.
 The `DataStorage` class is responsible for the application's data storage functionality.
 
 **Important:** The CSV files contain application data. Keep the existing files when you want to preserve your records. Use test data when experimenting with registration, removal, or scheduling features.
-
-=====================================================================================
 
 ## 9. Main Menu and User Workflows
 
@@ -281,7 +269,6 @@ The project also includes waitlist functionality for managing appointment reques
 
 *Note: The main menu shown above reflects the current menu layout. Waitlist viewing is not currently exposed as a numbered main-menu option.*
 
-=====================================================================================
 ## 10. Project Directory Structure
 
 The repository is organized into separate directories for application source code, header files, tests, documentation, and data storage.
@@ -353,7 +340,6 @@ project-8/
 | `CMakeLists.txt` | Defines the project build configuration. |
 | `README.md` | Provides project information, setup instructions, and usage documentation. |
 
-=====================================================================================
 ## 11. Existing Architecture
 
 The system is organized using object-oriented programming principles. The application separates its responsibilities into classes for patients, providers, appointments, availability, waitlists, and data storage.
@@ -383,15 +369,13 @@ The class diagram illustrates the relationships between the main classes in the 
 For more information about the system design and class responsibilities, see:
 
 - [Architecture Documentation](docs/architecture.md)
-- [Class Diagram](docs/ClassDiagram_diagram.png)
+- [Class Diagram](docs/ClassDiagram.png)
 
 ### Vertical Slice
 
 The vertical slice diagram illustrates an example of how different parts of the system work together to support an application workflow.
 
-![Clinic Appointment System Vertical Slice](docs/Vertical Slice.png)
-
-=====================================================================================
+![Clinic Appointment System Vertical Slice](docs/VerticalSlice.png)
 
 ## 12. Original Project Requirements
 
@@ -416,7 +400,6 @@ The system should:
 
 The project focuses on scheduling operations and does not include clinical diagnoses or medical records.
 
-=====================================================================================
 ## 13. Known Limitations and Future Improvements
 
 Potential areas for future development include:
@@ -430,4 +413,4 @@ Potential areas for future development include:
 
 These items are potential improvements and should not be interpreted as completed functionality.
 
-=====================================================================================
+---

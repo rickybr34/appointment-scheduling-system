@@ -1,3 +1,4 @@
+
 #include "DataStorage.h"
 
 #include <fstream>
@@ -12,14 +13,15 @@ void DataStorage::saveProviders(const AppointmentManager& manager) {
         return;
     }
 
-    // as the header row, I will setup as "providerID,firstName,lastName"
-    file << "providerID,firstName,lastName\n";
+    // as the header row, I will setup as "providerID,firstName,lastName,phone"
+    file << "providerID,firstName,lastName,phone\n";
 
     for (const auto& [id, provider] : manager.getProviders()) {
-    file << id << ","
-         << provider.getFirstName() << ","
-         << provider.getLastName() << "\n";
-}
+        file << id << ","
+             << provider.getFirstName() << ","
+             << provider.getLastName() << ","
+             << provider.getContact().getPhoneNum() << "\n";
+    }
     file.close();
 }
 
@@ -42,26 +44,28 @@ void DataStorage::loadProviders(AppointmentManager& manager) {
         std::string idText;
         std::string firstName;
         std::string lastName;
+        std::string phone;
 
         std::getline(ss, idText, ',');
         std::getline(ss, firstName, ',');
         std::getline(ss, lastName, ',');
+        std::getline(ss, phone, ',');
 
         try {
-    int providerID = std::stoi(idText);
+            int providerID = std::stoi(idText);
 
-    Provider provider(
-        providerID,
-        firstName,
-        lastName,
-        Contact("", "", "")
-    );
-    manager.loadProvider(provider);
-}
-catch (const std::exception&) {
-    // Skip rows with invalid provider IDs
-            }
+            Provider provider(
+                providerID,
+                firstName,
+                lastName,
+                Contact(phone, "", "")
+            );
+            manager.loadProvider(provider);
         }
+        catch (const std::exception&) {
+            // Skip rows with invalid provider IDs
+        }
+    }
     file.close();
 }
 
@@ -78,12 +82,12 @@ void DataStorage::savePatients(const AppointmentManager& manager) {
     file << "PatientID,FirstName,LastName,PhoneNumber,Email,Address\n";
 
     for (const auto& [id, patient] : manager.getPatients()) {
-    file << id << ","
-         << patient.getFirstName() << ","
-         << patient.getLastName() << ","
-         << patient.getContact().getPhoneNum() << ","
-         << patient.getContact().getEmail() << ","
-         << patient.getContact().getAddress() << "\n";
+        file << id << ","
+             << patient.getFirstName() << ","
+             << patient.getLastName() << ","
+             << patient.getContact().getPhoneNum() << ","
+             << patient.getContact().getEmail() << ","
+             << patient.getContact().getAddress() << "\n";
     }
 }
 
@@ -110,29 +114,26 @@ void DataStorage::loadPatients(AppointmentManager& manager) {
         std::string email;
         std::string address;
 
-
         std::getline(ss, idText, ',');
         std::getline(ss, firstName, ',');
         std::getline(ss, lastName, ',');
         std::getline(ss, phoneNum, ',');
         std::getline(ss, email, ',');
-
         std::getline(ss, address, ',');
 
         try {
-    int patientID = std::stoi(idText);
+            int patientID = std::stoi(idText);
 
-    Patient patient(
-        patientID,
-        firstName,
-        lastName,
-        Contact(phoneNum, address, email)
-    );
-    manager.loadPatient(patient);
-}
-catch (const std::exception&) {
-
-    // Skip rows with invalid patient IDs
-            }
+            Patient patient(
+                patientID,
+                firstName,
+                lastName,
+                Contact(phoneNum, address, email)
+            );
+            manager.loadPatient(patient);
         }
+        catch (const std::exception&) {
+            // Skip rows with invalid patient IDs
+        }
+    }
 }
