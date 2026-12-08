@@ -1045,9 +1045,7 @@ int main() {
             viewProviders(manager);
 
             if (!manager.getProviders().empty()) {
-                std::string input;
-                std::cout << "Enter C + Provider ID to remove (example: C3) or X to go back: ";
-                std::cin >> input;
+                std::string input = readLine("Enter C + Provider ID to remove (example: C3) or X to go back: ");
 
                 if (input == "X" || input == "x") {
                     std::cout << "Returning to main menu.\n";
@@ -1059,10 +1057,8 @@ int main() {
                         if (pos != input.length() - 1) {
                             std::cout << "Invalid input.\n";
                         } else {
-                            std::string confirm;
-                            std::cout << "Are you sure you want to remove Provider ID "
-                                    << providerID << "? (Y/N): ";
-                            std::cin >> confirm;
+                            std::string confirm = readLine("Are you sure you want to remove Provider ID "
+                                    + std::to_string(providerID) + "? (Y/N): ");
 
                             if (confirm == "Y" || confirm == "y") {
                                 if (manager.removeProvider(providerID)) {
