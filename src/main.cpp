@@ -863,6 +863,27 @@ void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
     }
 }
 
+// Prints every registered appointment
+void viewAppointments(const AppointmentManager& manager) {
+    const std::vector<Appointment>& appointments = manager.getAppointments();
+
+    if (!appointments.empty()) {
+        for (const Appointment& appointment : appointments) {
+            std::cout << "\n------------------------\n";
+            std::cout << "~Appointment ID: " << appointment.getAppointmentID() << std::endl;
+            std::cout << "~Patient ID: " << appointment.getPatientID() << std::endl;
+            std::cout << "~Provider ID: " << appointment.getProviderID() << std::endl;
+            std::cout << "~Date and Time: " << appointment.getDateTime().toString() << std::endl;
+            std::cout << "~Type: " << toString(appointment.getType()) << std::endl;
+            std::cout << "~Status: " << appointment.toStringAppStatus(appointment.getStatus()) << std::endl;
+            std::cout << "~Duration: " << appointment.getDurationMinutes() << " minutes" << std::endl;
+            std::cout << "------------------------\n";
+        }
+    } else {
+        std::cout << "No Appointments Scheduled.\n------------------------\n" << std::endl;
+    }
+}
+
 // prints every registered patient in sorted id order
 void viewPatients(const AppointmentManager& manager){
     const std::unordered_map<int, Patient>& patientsRegistered = manager.getPatients();
@@ -969,8 +990,9 @@ int main() {
 
                 << "6. Schedule Appointment\n"
                 << "7. View Appointments\n"
-                << "8. View Waitlists\n"
-                << "9. Search\n"
+                // this on hold, due to the waitlist being a work in progress, will be added back in later
+                // << "8. View Waitlists\n"
+                << "9. Search Patients / Providers\n"
                 << "10. Cancel Appointments\n\n"
 
                 << "0. Exit\n\n"
@@ -1088,8 +1110,14 @@ int main() {
             manageProviderAvailability(manager);
         } else if (choice == "6") {
             scheduleAppointment(manager, waitlist);
+        } else if (choice == "7") {
+            viewAppointments(manager);
+
+        // Hold on this due to the waitlist not being fully implemented yet, but this is where it would go
+        // } else if (choice == "8") {
+        //     viewWaitlist(waitlist);
         } else if (choice == "9") {
-            searchMenu(manager);
+            searchMenu(manager); // for searching patients and providers by name or phone
 
         //Cancels appointments
         } else if (choice == "10") {
