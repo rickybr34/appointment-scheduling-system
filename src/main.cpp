@@ -273,11 +273,25 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
     }
     AppointmentType type = types[typeChoice - 1];
 
-    int year = 2026;
-    int month = 12;
-    std::cout << "There are only appointments available for December 2026\nPlease enter a date (1-31)\n";
-    int day = readInt("Selected Day: ");
 
+    int year;
+    int month;
+    int day;
+    std::cout << "There are only appointments available for December 2026 and January 2027\nPlease enter a the year (2026 0r 2027)\n";
+    year = readInt("Selected year:");
+
+    while (year != 2026 || year != 2027) {
+        std::cout << "Invaild year Please try again\n";
+        year = readInt("Selected year: ");
+    }
+
+    month = readInt("Selected month: ");
+    while (month != 1 || month != 12) {
+        std::cout << "Invaild month Please try again\n";
+        month = readInt("Selected month: ");
+    }
+
+    day = readInt("Selected Day: ");
     while (day < 1 || day > 31) {
         std::cout << "Invaild date Please try again\n";
         day = readInt("Selected Day: ");
