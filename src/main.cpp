@@ -914,12 +914,13 @@ void viewPatients(const AppointmentManager& manager){
             const Patient& patient = patientsRegistered.at(id);
             const Contact& contact = patient.getContact();
 
-            std::cout << "\n------------------------\n";
-            std::cout << "ID:      " << id << std::endl;
-            std::cout << "Name:    " << patient.getFullName() << std::endl;
-            std::cout << "Phone:   " << contact.getPhoneNum() << std::endl;
-            std::cout << "Address: " << contact.getAddress() << std::endl;
-            std::cout << "------------------------\n";
+        std::cout << "\n------------------------\n";
+        std::cout << "ID:      " << id << std::endl;
+        std::cout << "Name:    " << patient.getFullName() << std::endl;
+        std::cout << "Phone:   " << contact.getPhoneNum() << std::endl;
+        std::cout << "Email:   " << contact.getEmail() << std::endl;
+        std::cout << "Address: " << contact.getAddress() << std::endl;
+        std::cout << "------------------------\n";
         }
     } else {
         std::cout << "No Patients Registered.\n------------------------\n" << std::endl;
