@@ -288,28 +288,36 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
     int month;
     int day;
     std::cout << "There are only appointments available for December 2026 and January 2027\nPlease enter a the year (2026 0r 2027)\n";
-    year = readInt("Selected year:");
+    year = readInt("Selected year: ");
 
-    while (year != 2026 || year != 2027) {
+    while (year < 2026 || year > 2027) {
         std::cout << "Invaild year Please try again\n";
         year = readInt("Selected year: ");
     }
 
-    month = readInt("Selected month: ");
-    while (month != 1 || month != 12) {
-        std::cout << "Invaild month Please try again\n";
-        month = readInt("Selected month: ");
-    }
+    if (year == 2026) {
+        month = 12;
+        std::cout << "Month had been set for December\n";
 
-    day = readInt("Selected Day: ");
-    while (day < 1 || day > 31) {
-        std::cout << "Invaild date Please try again\n";
-        day = readInt("Selected Day: ");
+        day = readInt("Select a Day for: ");
+        while (day < 1 || day > 31) {
+            std::cout << "Invaild date Please try again\n";
+            day = readInt("Selected Day: ");
+        }
+    } else {
+        month = 1;
+        std::cout << "Month had been set for January\n Only one 1/1/2027-1/8/2027 is available for scheduling\n";
+
+        day = readInt("Select a Day for: ");
+        while (day < 1 || day > 8) {
+            std::cout << "Invaild date Please try again\n";
+            day = readInt("Selected Day: ");
+        }
     }
 
     DateTime date{year, month, day, 0, 0};
 
-    const Provider& provider = manager.getProviders().at(providerID);
+    // const Provider& provider = manager.getProviders().at(providerID);
 
     // get available times for the provider and type
     std::vector<DateTime> times = manager.getProviderWorkingTimes(providerID, date, type);
@@ -1048,8 +1056,7 @@ int main() {
 
                 << "6. Schedule Appointment\n"
                 << "7. View Appointments\n"
-                // this on hold, due to the waitlist being a work in progress, will be added back in later
-                // << "8. View Waitlists\n"
+                << "8. View Waitlists\n"
                 << "9. Search Patients / Providers\n"
                 << "10. Cancel Appointments\n\n"
 
@@ -1221,10 +1228,8 @@ int main() {
         } else if (choice == "7") {
             printHeader("7. View Appointments");
             viewAppointments(manager);
-
-        // Hold on this due to the waitlist not being fully implemented yet, but this is where it would go
-        // } else if (choice == "8") {
-        //     viewWaitlist(waitlist);
+        } else if (choice == "8") {
+            viewWaitlist(waitlist);
         } else if (choice == "9") {
             searchMenu(manager); // for searching patients and providers by name or phone
 
