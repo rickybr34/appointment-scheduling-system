@@ -1,6 +1,2 @@
-providerID,firstName,lastName
-5,Kenny,Pham
-3,provFirst,provLast
-2,Raj,Patel
-1,Dana,Lee
-4,test,test
+providerID,firstName,lastName,phone
+6,Fprovider,Lprovider,857-123-1231
