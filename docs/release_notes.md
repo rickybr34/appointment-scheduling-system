@@ -86,3 +86,31 @@ Limitations:
 - Built with CMake (C++17).
 - Automated tests use Google Test and cover patient registration and provider registration, viewing patient and providers, removal, scheduling, cancellation, search, and the waitlist.
 - GitHub Actions CI configures, builds, and runs all tests on every push/pull request.
+
+### Contributions
+
+*Ricardo*
+- Appointment scheduling vertical slice (staff workflow on scheduling appointments for registered patients with providers at different times)
+- Provider availability and booking management (provider time slots, checking availability, appointment booking, overlap prevention)
+
+*Jennifer*
+- Built cancellation system (cancelled scheduled appointments and frees the timeslots)
+- Built waitlist system (adding patients when a time is booked, updating the waitlist when a slot opens)
+
+*Sara*
+
+- Patient management (registering, viewing, and removing patients)
+- Setup patient data storage (saving and loading patient information using CSV files)
+- Search functionality (searching for patients and providers)
+- Tests for patient and search features
+- Refactoring and cleanup (Person base class for patients, removing the unused specialty field and dead code, fixing demo providers overwriting saved data)
+- Helped others with debugging and integration across features
+- GitHub Actions CI
+
+*Hoang*
+- Provider management (registering,viewing, and removing providers)
+- Setup data storage for provider (saving and loading information using CSV file)
+- Improvement on provider availability management  (organizing provider time slots and reducing reliance on hardcoded schedules)
+- Appointment viewing (displaying scheduled appointments and correctly orders)
+- Application structure and interface improvements, as helped organize the overall application, connect different features, improve menu layouts, and make the interface more consistent, readable, and easier to navigate.
+- CMake build configuration
