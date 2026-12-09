@@ -353,9 +353,15 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
         }
 
         if (choice == 0) {
-            requestID = waitlist.waitlistAddition(providerID, patientID, appointmentID, start, type);
-
             appointmentID = manager.addApptWaitlist(providerID, patientID, start, type);
+            if (appointmentID == -1) {
+                std::cout << "Could not create waitlisted appointment\n";
+            }
+
+            requestID = waitlist.waitlistAddition(providerID, patientID, appointmentID, start, type);
+            if (requestID == -1) {
+                std::cout << "Could not add the waitlist request.\n";
+            }
 
             std::cout << "Appointment has been added to the waitlist!\n";
             std::cout << "Request ID: " << requestID << "\n";
@@ -745,9 +751,11 @@ void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
         }
         
         int appID = found->appointmentID;
+        DateTime appDate = found->requestedTime;
         //Canceling appointment
         if (manager.cancelWaitlistedAppointment(appID)) {
             bool success = waitlist.removeRequest(requestID);
+            manager.updateWaitlist(providerID, appDate, waitlist);
 
             if (success) {
                 std::cout << "Waitlisted Appointment successfully cancelled!\n\n";
@@ -897,9 +905,11 @@ void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
             
 
             int appID = found->appointmentID;
+            DateTime appDate = found->requestedTime;
             //Canceling appointment
             if (manager.cancelWaitlistedAppointment(appID)) {
                 bool success = waitlist.removeRequest(requestID);
+                manager.updateWaitlist(providerID, appDate, waitlist);
 
                 if (success) {
                     std::cout << "Waitlisted Appointment successfully cancelled!\n\n";
