@@ -1,2 +1,5 @@
-providerID,firstName,lastName,phone
-6,Fprovider,Lprovider,857-123-1231
+providerID;firstName;lastName;phone
+1;Fprovider;Lprovider;857-123-1231
+2;Maria;Lopez;617-555-0101
+3;James;Carter;617-555-0102
+4;Aisha;Patel;617-555-0103
