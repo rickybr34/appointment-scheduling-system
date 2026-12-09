@@ -353,14 +353,16 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
         }
 
         if (choice == 0) {
-            appointmentID = manager.addApptWaitlist(providerID, patientID, start, type);
+            appointmentID = manager.addApptWaitlist(patientID, providerID, start, type);
             if (appointmentID == -1) {
                 std::cout << "Could not create waitlisted appointment\n";
+                return;
             }
 
             requestID = waitlist.waitlistAddition(providerID, patientID, appointmentID, start, type);
             if (requestID == -1) {
                 std::cout << "Could not add the waitlist request.\n";
+                return;
             }
 
             std::cout << "Appointment has been added to the waitlist!\n";
