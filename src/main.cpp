@@ -283,10 +283,46 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
     }
     AppointmentType type = types[typeChoice - 1];
 
+
+    int year;
+    int month;
+    int day;
+    std::cout << "There are only appointments available for December 2026 and January 2027\nPlease enter a the year (2026 0r 2027)\n";
+    year = readInt("Selected year: ");
+
+    while (year < 2026 || year > 2027) {
+        std::cout << "Invaild year Please try again\n";
+        year = readInt("Selected year: ");
+    }
+
+    if (year == 2026) {
+        month = 12;
+        std::cout << "Month had been set for December\n";
+
+        day = readInt("Select a Day for: ");
+        while (day < 1 || day > 31) {
+            std::cout << "Invaild date Please try again\n";
+            day = readInt("Selected Day: ");
+        }
+    } else {
+        month = 1;
+        std::cout << "Month had been set for January\n Only one 1/1/2027-1/8/2027 is available for scheduling\n";
+
+        day = readInt("Select a Day for: ");
+        while (day < 1 || day > 8) {
+            std::cout << "Invaild date Please try again\n";
+            day = readInt("Selected Day: ");
+        }
+    }
+
+    DateTime date{year, month, day, 0, 0};
+
+    // const Provider& provider = manager.getProviders().at(providerID);
+
     // get available times for the provider and type
-    std::vector<DateTime> times = manager.getAvailableTimes(providerID, type);
+    std::vector<DateTime> times = manager.getProviderWorkingTimes(providerID, date, type);
     if (times.empty()) {
-        std::cout << "No available times for this provider and appointment type.\n\n";
+        std::cout << "No working times for this provider and appointment type.\n\n";
         return;
     }
 
@@ -317,9 +353,17 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
         }
 
         if (choice == 0) {
-            requestID = waitlist.waitlistAddition(providerID, patientID, appointmentID, start, type);
+            appointmentID = manager.addApptWaitlist(patientID, providerID, start, type);
+            if (appointmentID == -1) {
+                std::cout << "Could not create waitlisted appointment\n";
+                return;
+            }
 
-            appointmentID = manager.addApptWaitlist(providerID, patientID, start, type);
+            requestID = waitlist.waitlistAddition(providerID, patientID, appointmentID, start, type);
+            if (requestID == -1) {
+                std::cout << "Could not add the waitlist request.\n";
+                return;
+            }
 
             std::cout << "Appointment has been added to the waitlist!\n";
             std::cout << "Request ID: " << requestID << "\n";
@@ -345,6 +389,7 @@ void scheduleAppointment(AppointmentManager& manager, Waitlist& waitlist) {
               << "Type:         " << toString(type) << " (" << getDurationMinutes(type) << " min)\n"
               << "====================================\n\n";
 }
+
 // lets staff set a provider's availability for the next four weeks
 void manageProviderAvailability(AppointmentManager& manager) {
     printHeader("5. Manage Provider Availability");
@@ -509,7 +554,6 @@ void manageProviderAvailability(AppointmentManager& manager) {
     }
     std::cout << "------------------------\n\n"; // closing line
 }
-
 
 //Finds a schduled appointment
 bool isValidAppointment (const Appointment& appointment, int appointmentID,
@@ -709,9 +753,11 @@ void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
         }
         
         int appID = found->appointmentID;
+        DateTime appDate = found->requestedTime;
         //Canceling appointment
         if (manager.cancelWaitlistedAppointment(appID)) {
             bool success = waitlist.removeRequest(requestID);
+            manager.updateWaitlist(providerID, appDate, waitlist);
 
             if (success) {
                 std::cout << "Waitlisted Appointment successfully cancelled!\n\n";
@@ -861,9 +907,11 @@ void cancelAppointment(AppointmentManager& manager, Waitlist& waitlist) {
             
 
             int appID = found->appointmentID;
+            DateTime appDate = found->requestedTime;
             //Canceling appointment
             if (manager.cancelWaitlistedAppointment(appID)) {
                 bool success = waitlist.removeRequest(requestID);
+                manager.updateWaitlist(providerID, appDate, waitlist);
 
                 if (success) {
                     std::cout << "Waitlisted Appointment successfully cancelled!\n\n";
@@ -1020,8 +1068,7 @@ int main() {
 
                 << "6. Schedule Appointment\n"
                 << "7. View Appointments\n"
-                // this on hold, due to the waitlist being a work in progress, will be added back in later
-                // << "8. View Waitlists\n"
+                << "8. View Waitlists\n"
                 << "9. Search Patients / Providers\n"
                 << "10. Cancel Appointments\n\n"
 
@@ -1188,21 +1235,21 @@ int main() {
         //Manage Provider Availability
         } else if (choice == "5") {
             manageProviderAvailability(manager);
+        //Schedule Appointment
         } else if (choice == "6") {
             scheduleAppointment(manager, waitlist);
         } else if (choice == "7") {
             printHeader("7. View Appointments");
             viewAppointments(manager);
-
-        // Hold on this due to the waitlist not being fully implemented yet, but this is where it would go
-        // } else if (choice == "8") {
-        //     viewWaitlist(waitlist);
+        } else if (choice == "8") {
+            viewWaitlist(waitlist);
         } else if (choice == "9") {
             searchMenu(manager); // for searching patients and providers by name or phone
 
         //Cancels appointments
         } else if (choice == "10") {
             cancelAppointment(manager, waitlist);
+        //Exits menu
         } else if (choice == "0") {
                 break;
         } else { // additional condition, for reattempting the menu if the user input is invalid

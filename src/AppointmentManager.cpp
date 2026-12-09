@@ -204,6 +204,17 @@ std::vector<DateTime> AppointmentManager::getAvailableTimes(int providerID, Appo
     return it->second.getAvailableStartTimes(getDurationMinutes(type));
 }
 
+std::vector<DateTime> AppointmentManager::getProviderWorkingTimes(int providerID, const DateTime& date, AppointmentType type) const {
+    auto it = m_providers.find(providerID);
+    if (it == m_providers.end()) {
+        return {};
+    }
+
+    int duration = getDurationMinutes(type);
+
+    return it->second.getWorkingTimes(date, duration);
+}
+
 int AppointmentManager::bookAppt(int patientID, int providerID, const DateTime& start, AppointmentType type) {
     if (m_patients.find(patientID) == m_patients.end()) {
         return -1;
@@ -248,6 +259,7 @@ const std::unordered_map<int, Patient>& AppointmentManager::getPatients() const 
 std::vector<int> AppointmentManager::getPatientIDsInOrder() const {
     return getIDsInOrder(m_patients);
 }
+
 std::vector<const Patient*> AppointmentManager::searchPatientsByName(const std::string& query) const {
     return searchByName(m_patients, query);
 }
@@ -284,6 +296,7 @@ std::vector<const Provider*> AppointmentManager::searchProvidersByPhone(const st
 const std::vector<Appointment>& AppointmentManager::getAppointments() const {
     return m_appointments;
 }
+
 void AppointmentManager::loadProvider(const Provider& provider) {
     m_providers.insert_or_assign(provider.getProviderID(), provider);
 
