@@ -1108,6 +1108,7 @@ int main() {
                           << "Patient ID: " << id << "\n"
                           << "Name:       " << firstName << " " << lastName << "\n"
                           << "Phone:      " << phone << "\n"
+                          << "Email:      " << email << "\n"
                           << "Address:    " << address << "\n"
                           << "====================================\n\n";
             }
