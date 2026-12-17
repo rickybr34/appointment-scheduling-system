@@ -7,7 +7,7 @@
 
 ## Contributors
 
-- **Ricky Brutus** – [@rickybr34](https://github.com/rickybr34)
+- **Ricardo Brutus** – [@rickybr34](https://github.com/rickybr34)
 - **Hoang Pham** – [@hoangdevlab](https://github.com/hoangdevlab)
 - **Jennifer** – [@jenniferc-boop](https://github.com/jenniferc-boop)
 - **Sara Kenneally** – [@Saraken222](https://github.com/Saraken222)
